@@ -14,7 +14,7 @@ ANIMATION
 
 SECTIONS
 1. Hero: headline "Khaka Group", tagline "Clean data, moving together.", button "Book a discovery call".
-2. What we do: data pipelines and migration, Power BI including paginated reports, Azure and Microsoft Fabric data platforms, SQL Server and SQL Server Integration Services, Python, SAP data extraction, Denodo data virtualisation, Power Apps and Power Automate.
+2. What we do: data pipelines and migration, Power BI including paginated reports, Azure and Microsoft Fabric data platforms, SQL Server and SQL Server Integration Services, Python, SAP data extraction, Power Apps and Power Automate.
 3. How we work (the flock): Clean, Move, Report, one short line each.
 4. Mission and values:
    Mission: "To turn messy, scattered data into clear information that organisations can trust and act on."

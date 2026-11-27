@@ -1,0 +1,57 @@
+/* 404 page. Everything is prefixed .nf; colours come from the tokens in styles.css,
+   so light and dark mode follow the rest of the site. */
+.nf {
+  --nf-spot: var(--link);
+  --nf-on-spot: #fff;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+}
+@media (prefers-color-scheme: dark) { .nf { --nf-on-spot: var(--charcoal); } }
+
+.nf-wrap { width: min(100% - 2rem, 40rem); padding-block: 3rem; text-align: center; }
+
+/* The flock: a 3x3 grid of spots. The static transform is the settled state,
+   so visitors who prefer reduced motion simply see the finished picture. */
+.nf-flock { display: grid; grid-template-columns: repeat(3, 1.25rem); gap: .6rem; justify-content: center; margin-bottom: 2.5rem; }
+.nf-flock span {
+  width: 1.25rem; height: 1.25rem; border-radius: 50%;
+  background: var(--nf-spot);
+  transform: translate(var(--ex, 0), var(--ey, 0));
+  opacity: var(--eo, 1);
+}
+.nf-flock span:nth-child(2) { background: var(--coral); }
+.nf-flock span:nth-child(4) { background: var(--ivory); }
+.nf-flock span:nth-child(1) { --sx: -9rem; --sy: -5rem; }
+.nf-flock span:nth-child(2) { --sx:  0rem; --sy: -7rem; }
+.nf-flock span:nth-child(3) { --sx:  9rem; --sy: -4rem; }
+.nf-flock span:nth-child(4) { --sx: -8rem; --sy:  1rem; }
+.nf-flock span:nth-child(5) { --sx:  1rem; --sy:  6rem; }
+.nf-flock span:nth-child(6) { --sx:  8rem; --sy:  2rem; }
+.nf-flock span:nth-child(7) { --sx: -6rem; --sy:  6rem; }
+.nf-flock span:nth-child(8) { --sx:  4rem; --sy: -6rem; }
+/* The 9th spot never quite makes it back: that is the missing page */
+.nf-flock span:nth-child(9) { --sx: -3rem; --sy: 8rem; --ex: 3.5rem; --ey: 2rem; --eo: .45; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .nf-flock span { animation: nf-gather 1.4s cubic-bezier(.2, .8, .2, 1) backwards; }
+  .nf-flock span:nth-child(even) { animation-delay: .15s; }
+  .nf-flock span:nth-child(3n) { animation-delay: .3s; }
+}
+@keyframes nf-gather {
+  0%   { transform: translate(var(--sx), var(--sy)); opacity: 0; }
+  100% { transform: translate(var(--ex, 0), var(--ey, 0)); opacity: var(--eo, 1); }
+}
+
+.nf-code { margin: 0 0 .5rem; color: var(--nf-spot); font-weight: 700; font-size: .85rem; letter-spacing: .14em; text-transform: uppercase; }
+.nf h1 { margin: 0 0 1rem; font-weight: 800; font-size: clamp(2.2rem, 1.2rem + 4vw, 4.4rem); line-height: 1; letter-spacing: -.035em; }
+.nf-lead { margin: 0 auto 2rem; max-width: 45ch; }
+
+.nf-links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; justify-content: center; align-items: center; }
+.nf a { color: var(--nf-spot); font-weight: 600; }
+.nf a.nf-btn { display: inline-block; padding: .85rem 1.5rem; border-radius: 999px; background: var(--nf-spot); color: var(--nf-on-spot); font-weight: 700; text-decoration: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .nf a.nf-btn { transition: transform 150ms ease-out; }
+  .nf a.nf-btn:hover { transform: translateY(-2px); }
+}

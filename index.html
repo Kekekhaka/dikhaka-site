@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Di-Khaka | Data engineering and BI</title>
+<meta name="description" content="Di-Khaka is a data engineering and business intelligence consultancy in South Africa. Clean data, moving together.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="canonical" href="https://dikhaka.co.za/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dikhaka.co.za/">
+<meta property="og:title" content="Di-Khaka | Clean data, moving together.">
+<meta property="og:description" content="Data engineering and business intelligence consultancy in South Africa.">
+<meta property="og:image" content="https://dikhaka.co.za/assets/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Di-Khaka. Clean data, moving together. Three boxes: source, transform, dashboard.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2B2F36">
+<link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/styles.css?v=20261127f">
+<script src="assets/js-flag.js?v=20261127f"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<header class="site-header" id="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="#top" aria-label="Di-Khaka, back to top">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+        <circle cx="6" cy="22" r="3" fill="#E8D9A8"/><circle cx="13" cy="17" r="3.5" fill="#F4F1EA"/><circle cx="21" cy="12" r="4" fill="#2F6FB5"/>
+        <circle cx="26" cy="6" r="2.5" fill="#D6453D"/><circle cx="11" cy="26" r="2" fill="#F4F1EA"/><circle cx="22" cy="23" r="2.5" fill="#E8D9A8"/>
+      </svg>
+      <span>Di<span class="dash">-</span>Khaka</span>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <ul id="menu">
+        <li><a href="#what-we-do">What we do</a></li>
+        <li><a href="#how-we-work">How we work</a></li>
+        <li><a href="#values">Values</a></li>
+        <li><a href="#tools">Tools</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li class="m-only"><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+    <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+    <a class="btn btn-sm" href="#contact">Book a discovery call</a>
+  </div>
+</header>
+
+<main id="main">
+  <!-- 1. Hero -->
+  <section class="hero dark" id="top" aria-labelledby="hero-title">
+    <svg class="hero-art" id="hero-art" role="img" aria-label="Scattered dots gather into a flock, then settle into a pipeline of three steps: source, transform, dashboard." preserveAspectRatio="xMidYMax slice" viewBox="0 0 1200 800"></svg>
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow hero-eyebrow">Data engineering and BI &middot; South Africa</p>
+        <h1 id="hero-title"><span class="w"><span>Di<span class="dash">-</span>Khaka</span></span></h1>
+        <p class="tagline">Clean data, moving together.</p>
+        <div class="hero-actions">
+          <a class="btn" href="#contact">Book a discovery call</a>
+          <a class="btn btn-ghost" href="#what-we-do">See what we do</a>
+          <button class="sound" type="button" aria-pressed="false" data-sound>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>
+            <span class="sound-label">Hear the call</span>
+          </button>
+        </div>
+      </div>
+      <figure class="hero-photo">
+        <div class="photo-ring">
+          <img src="assets/media/fowl-head-600.webp" srcset="assets/media/fowl-head-600.webp 600w, assets/media/fowl-head-1000.webp 1000w" sizes="(min-width: 1000px) 420px, 60vw" width="600" height="600" alt="Close-up of a helmeted guineafowl's head: bright blue face, red crown and a bony casque on top." loading="lazy" decoding="async">
+        </div>
+        <button class="sound" type="button" aria-pressed="false" data-sound>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>
+          <span class="sound-label">Hear the call</span>
+        </button>
+      </figure>
+      <audio id="fowl-call" src="assets/media/guineafowl-call.mp3" preload="none"></audio>
+    </div>
+  </section>
+
+  <div class="marquee">
+    <div class="marquee-track">
+      <ul aria-label="Tools we know">
+        <li>Azure Data Factory</li><li>Azure Databricks</li><li>Microsoft Fabric</li><li>SQL Server</li><li>Power BI</li><li>Python</li>
+      </ul>
+      <ul aria-hidden="true">
+        <li>Azure Data Factory</li><li>Azure Databricks</li><li>Microsoft Fabric</li><li>SQL Server</li><li>Power BI</li><li>Python</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 2. What we do -->
+  <section id="what-we-do" aria-labelledby="what-title">
+    <div class="wrap">
+      <div class="head reveal">
+        <p class="eyebrow">01 / What we do</p>
+        <h2 class="section-title" id="what-title">From source to <em>screen.</em></h2>
+        <p class="lede">We build the data plumbing and the reports on top of it, so your numbers are ready when you need them.</p>
+      </div>
+      <ul class="bento stagger">
+        <li class="tile feature t1 reveal">
+          <span class="num">01</span>
+          <svg class="ico" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle cx="8" cy="24" r="4"/><circle cx="40" cy="24" r="4"/><path d="M13 24h22M30 18l6 6-6 6"/></svg>
+          <h3>Data pipelines and migration</h3><p>Moving data from where it is to where it is useful, safely.</p>
+        </li>
+        <li class="tile blue t2 reveal">
+          <span class="num">02</span>
+          <svg class="ico" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect x="8" y="26" width="8" height="14" rx="2"/><rect x="20" y="16" width="8" height="24" rx="2"/><rect x="32" y="8" width="8" height="32" rx="2"/></svg>
+          <h3>Power BI</h3><p>Dashboards and paginated reports your teams can read and use.</p>
+        </li>
+        <li class="tile reveal">
+          <span class="num">03</span>
+          <svg class="ico" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M14 36a8 8 0 0 1-1-16 12 12 0 0 1 23-3 9.5 9.5 0 0 1 0 19z"/></svg>
+          <h3>Azure and Microsoft Fabric</h3><p>Data platforms built on Microsoft's cloud.</p>
+        </li>
+        <li class="tile reveal">
+          <span class="num">04</span>
+          <svg class="ico" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><ellipse cx="24" cy="12" rx="14" ry="5"/><path d="M10 12v24c0 2.8 6.3 5 14 5s14-2.2 14-5V12M10 24c0 2.8 6.3 5 14 5s14-2.2 14-5"/></svg>
+          <h3>SQL Server and SSIS</h3><p>SQL Server databases and SQL Server Integration Services (SSIS) data flows.</p>
+        </li>
+        <li class="tile reveal">
+          <span class="num">05</span>
+          <svg class="ico" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M18 14L8 24l10 10M30 14l10 10-10 10M27 10l-6 28"/></svg>
+          <h3>Python</h3><p>Scripts and automation for the jobs that do not fit a tool.</p>
+        </li>
+        <li class="tile reveal">
+          <span class="num">06</span>
+          <svg class="ico" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M8 10h32L28 26v12l-8 4V26z"/></svg>
+          <h3>SAP data extraction</h3><p>Getting your data out of SAP and into your reporting.</p>
+        </li>
+        <li class="tile t7 reveal">
+          <span class="num">07</span>
+          <svg class="ico" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect x="8" y="8" width="14" height="14" rx="3"/><rect x="26" y="26" width="14" height="14" rx="3"/><path d="M26 15h8a6 6 0 0 1 6 6v1M22 33h-8a6 6 0 0 1-6-6v-1"/></svg>
+          <h3>Power Apps and Power Automate</h3><p>Simple apps and automated workflows around your data.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="statement reveal" role="note">
+    <p class="wrap">Many small data points, <em>one clear picture.</em></p>
+  </div>
+
+  <!-- 3. How we work -->
+  <section id="how-we-work" class="dark process" aria-labelledby="how-title">
+    <div class="wrap">
+      <div class="head reveal">
+        <p class="eyebrow">02 / How we work</p>
+        <h2 class="section-title" id="how-title">The <em>flock.</em></h2>
+        <p class="lede">Three steps, moving together.</p>
+      </div>
+      <figure class="flock-photo reveal">
+        <img src="assets/media/fowl-flock-960.webp" srcset="assets/media/fowl-flock-960.webp 960w, assets/media/fowl-flock-1600.webp 1600w" sizes="(min-width: 1200px) 1136px, 100vw" width="1920" height="464" loading="lazy" decoding="async" alt="A large flock of helmeted guineafowl gathered together at the edge of a waterhole.">
+        <figcaption>A flock moves as one. Photo: Axel Tschentscher, CC BY-SA 4.0</figcaption>
+      </figure>
+      <div class="flow" aria-hidden="true"><i></i><i></i><i></i></div>
+      <ol class="steps stagger">
+        <li class="step reveal"><span class="n">01</span><h3>Clean</h3><p>Remove errors and duplicates.</p></li>
+        <li class="step reveal"><span class="n">02</span><h3>Move</h3><p>Build pipelines that run reliably.</p></li>
+        <li class="step reveal"><span class="n">03</span><h3>Report</h3><p>Make decisions from one trusted dashboard.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 4. Mission and values -->
+  <section id="values" class="on-cobalt" aria-labelledby="values-title">
+    <div class="wrap">
+      <div class="head reveal">
+        <p class="eyebrow">03 / Mission and values</p>
+        <h2 class="section-title" id="values-title">What we <em>stand for.</em></h2>
+      </div>
+      <p class="mission reveal">&ldquo;To turn messy, scattered data into clear information that organisations can trust and act on.&rdquo;</p>
+      <ul class="values stagger">
+        <li class="vcard reveal"><div class="vphoto"><img src="assets/media/value-clarity.webp" width="280" height="280" loading="lazy" decoding="async" alt="Close-up of guinea fowl plumage: thousands of small white spots forming one pattern."></div><h3>Clarity</h3><p>Many small data points, one clear picture.</p></li>
+        <li class="vcard reveal"><div class="vphoto"><img src="assets/media/value-teamwork.webp" width="280" height="280" loading="lazy" decoding="async" alt="A group of guinea fowl gathered together at the edge of a waterhole."></div><h3>Teamwork</h3><p>We work with your people and share what we know.</p></li>
+        <li class="vcard reveal"><div class="vphoto"><img src="assets/media/value-vigilance.webp" width="280" height="280" loading="lazy" decoding="async" alt="A guinea fowl standing alert with its beak open, calling out."></div><h3>Vigilance</h3><p>We watch your data and speak up early.</p></li>
+        <li class="vcard reveal"><div class="vphoto"><img src="assets/media/value-clean.webp" width="280" height="280" loading="lazy" decoding="async" alt="A single guinea fowl walking across short grass, its spotted feathers crisp and neat."></div><h3>Clean data</h3><p>Errors and duplicates removed so reports can be trusted.</p></li>
+        <li class="vcard reveal"><div class="vphoto"><img src="assets/media/value-quality.webp" width="280" height="280" loading="lazy" decoding="async" alt="Close-up of a guinea fowl head: blue face, red crown and a bony casque."></div><h3>Distinct quality</h3><p>Careful, accurate work that stands out.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 5. Tools -->
+  <section id="tools" aria-labelledby="tools-title">
+    <div class="wrap split">
+      <div class="head reveal">
+        <p class="eyebrow">04 / Tools</p>
+        <h2 class="section-title" id="tools-title">Tools we <em>know.</em></h2>
+      </div>
+      <ul class="tools stagger">
+        <li class="tool reveal"><span class="n">01</span><h3>Azure Data Factory</h3></li>
+        <li class="tool reveal"><span class="n">02</span><h3>Azure Databricks</h3><p class="note">Medallion architecture, Unity Catalog</p></li>
+        <li class="tool reveal"><span class="n">03</span><h3>Microsoft Fabric</h3></li>
+        <li class="tool reveal"><span class="n">04</span><h3>SQL Server</h3></li>
+        <li class="tool reveal"><span class="n">05</span><h3>Power BI</h3></li>
+        <li class="tool reveal"><span class="n">06</span><h3>Python</h3></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 6. About -->
+  <section id="about" aria-labelledby="about-title">
+    <div class="wrap about-grid">
+      <figure class="portrait reveal">
+        <img src="assets/media/fowl-portrait-600.webp" srcset="assets/media/fowl-portrait-600.webp 600w, assets/media/fowl-portrait-960.webp 960w" sizes="(min-width: 900px) 460px, 90vw" width="600" height="750" loading="lazy" decoding="async" alt="A helmeted guineafowl looking back over its shoulder, its dark feathers covered in small white pearl spots.">
+        <figcaption>Many small spots, one clear pattern. Photo: Hobbyfotowiki, CC0</figcaption>
+      </figure>
+      <div class="about-copy reveal">
+        <p class="eyebrow">05 / About</p>
+        <h2 class="section-title" id="about-title">Led by Kekeletso <em>Khaka.</em></h2>
+        <p><strong>Kekeletso Khaka</strong> leads Di-Khaka. Kekeletso has 7+ years in data engineering and BI.</p>
+        <dl class="figures">
+          <div><dt>Years in data engineering and BI</dt><dd>7+</dd></div>
+          <div><dt>Microsoft and AWS certifications</dt><dd>4</dd></div>
+          <div><dt>Core tools</dt><dd>6</dd></div>
+        </dl>
+        <ul class="certs" aria-label="Certifications">
+          <li>Azure Data Engineer Associate</li>
+          <li>Power BI Data Analyst Associate</li>
+          <li>MCSA SQL 2016 Database Developer</li>
+          <li>AWS Data Analytics Fundamentals</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" aria-labelledby="faq-title">
+    <div class="wrap faq-grid">
+      <div class="head reveal">
+        <p class="eyebrow">06 / Questions</p>
+        <h2 class="section-title" id="faq-title">Good <em>questions.</em></h2>
+      </div>
+      <div class="faq reveal">
+        <details>
+          <summary>What does Di-Khaka do?</summary>
+          <p>Data engineering and business intelligence: data pipelines and migration, Power BI (including paginated reports), Azure and Microsoft Fabric data platforms, SQL Server and SSIS, Python, SAP data extraction, and Power Apps and Power Automate.</p>
+        </details>
+        <details>
+          <summary>Which tools do you work with?</summary>
+          <p>Azure Data Factory, Azure Databricks (medallion architecture and Unity Catalog), Microsoft Fabric, SQL Server, Power BI and Python.</p>
+        </details>
+        <details>
+          <summary>Who will I work with?</summary>
+          <p>Kekeletso Khaka, who has 7+ years in data engineering and BI and holds the Azure Data Engineer Associate, Power BI Data Analyst Associate, MCSA SQL 2016 Database Developer and AWS Data Analytics Fundamentals certifications.</p>
+        </details>
+        <details>
+          <summary>How do we start?</summary>
+          <p>Book a discovery call with the form below. Tell us what you are working on and we will reply to you.</p>
+        </details>
+        <details>
+          <summary>What happens to the details I send?</summary>
+          <p>We use your name, email and message only to reply, and to follow up about our services if you tick that box. This follows the Protection of Personal Information Act (POPIA). <span data-privacy-link hidden>Read our <a href="privacy.html">privacy policy</a>.</span><span data-privacy-soon>Our privacy policy is coming soon.</span></p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Contact -->
+  <section id="contact" class="contact" aria-labelledby="contact-title">
+    <div class="wrap contact-grid">
+      <div class="reveal">
+        <p class="eyebrow">07 / Contact</p>
+        <h2 class="section-title" id="contact-title">Send us a <em>message.</em></h2>
+        <p class="lede">Tell us what you are working on and we will reply to you.</p>
+        <p data-cfg-line="contact.replyTime" hidden>We reply within <span data-cfg-value></span>.</p>
+        <ul class="contact-lines">
+          <li data-cfg-line="contact.email" hidden><a data-cfg-mailto href="#"><span data-cfg-value></span></a></li>
+          <li data-cfg-line="company.phone" hidden><span data-cfg-value></span></li>
+        </ul>
+      </div>
+      <div class="reveal">
+        <div class="soon" id="contact-soon" hidden>
+          <h3>Contact details coming soon</h3>
+          <p>The contact form will appear here once our details are published.</p>
+        </div>
+        <div class="form-card">
+          <form id="contact-form" novalidate>
+            <div><label for="name">Your name</label><input type="text" id="name" name="name" autocomplete="name" minlength="2" maxlength="100" required></div>
+            <div><label for="email">Email address</label><input type="email" id="email" name="email" autocomplete="email" maxlength="254" required></div>
+            <div><label for="message">What do you need help with?</label><textarea id="message" name="message" minlength="10" maxlength="5000" required></textarea></div>
+            <div class="trap" aria-hidden="true"><label for="dk_trap">Leave this field empty</label><input type="text" id="dk_trap" name="dk_trap" tabindex="-1" autocomplete="off"></div>
+            <label class="check"><input type="checkbox" name="consent" required>
+              <span>I agree to Di-Khaka using this information to reply to me.</span></label>
+            <label class="check"><input type="checkbox" name="followup">
+              <span>Optional: you may also follow up with me about your services.</span></label>
+            <p class="hint">
+              <span data-privacy-link hidden>Read our <a href="privacy.html">privacy policy</a>.</span>
+              <span data-privacy-soon>Privacy policy: coming soon.</span>
+            </p>
+            <div><button class="btn" type="submit">Send message</button></div>
+            <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- 8. Footer -->
+<footer class="site-footer">
+  <div class="walkway" aria-hidden="true">
+    <span class="walker"><span class="shadow"></span><span class="facing"><span class="cel"><img class="walker-img deco" src="assets/media/fowl-sprite.webp?v=20261127f" width="3401" height="128" alt="" loading="lazy" decoding="async"></span></span></span>
+  </div>
+  <div class="wrap footer-body">
+    <div>
+      <p class="footer-brand">Di-Khaka</p>
+      <p>Clean data, moving together.</p>
+      <p class="copy">&copy; <span id="year">2026</span> Di-Khaka</p>
+    </div>
+    <ul>
+      <li data-cfg-line="company.legalName" hidden><span data-cfg-value></span></li>
+      <li data-cfg-line="company.registrationNumber" hidden>Registration number: <span data-cfg-value></span></li>
+      <li data-cfg-line="company.address" hidden><span data-cfg-value></span></li>
+      <li data-cfg-line="company.phone" hidden>Phone: <span data-cfg-value></span></li>
+      <li data-cfg-line="contact.email" hidden>Email: <a data-cfg-mailto href="#"><span data-cfg-value></span></a></li>
+      <li data-cfg-line="company.vatNumber" hidden>VAT number: <span data-cfg-value></span></li>
+      <li data-cfg-line="company.bbbee" hidden>B-BBEE (Broad-Based Black Economic Empowerment) status: <span data-cfg-value></span></li>
+      <li data-cfg-line="company.csdNumber" hidden>Central Supplier Database number: <span data-cfg-value></span></li>
+      <li><a data-privacy-link href="privacy.html" hidden>Privacy policy</a><span data-privacy-soon>Privacy policy: coming soon</span></li>
+    </ul>
+  </div>
+  <div class="wrap credits">
+    <details>
+      <summary>Photo and sound credits</summary>
+      <ul>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Helmeted_guineafowl_(Numida_meleagris_damarensis)_head.jpg" rel="noopener noreferrer">Helmeted guineafowl head</a> by Charles J. Sharp, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener noreferrer">CC BY-SA 4.0</a>. Cropped and resized.</li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Helmeted_Guineafowl_Group_2019-07-25.jpg" rel="noopener noreferrer">Helmeted Guineafowl Group</a> by Axel Tschentscher, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener noreferrer">CC BY-SA 4.0</a>. Resized and cropped.</li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Helmeted_Guineafowl_Walk_2019-07-25.jpg" rel="noopener noreferrer">Helmeted Guineafowl Walk</a> by Axel Tschentscher, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener noreferrer">CC BY-SA 4.0</a>. Cropped and resized.</li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Numida_meleagris_inKirstenbosch_National_Botanical_Garden.webm" rel="noopener noreferrer">Numida meleagris in Kirstenbosch National Botanical Garden</a> (video) by Spasimir Pilev, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener noreferrer">CC BY-SA 4.0</a>. Frames cut out, resized and the top of the back rebuilt from another frame for the walking bird in this footer. That bird image is shared under the same licence.</li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Helmeted_guineafowl_(Numida_meleagris),_Kenya.jpg" rel="noopener noreferrer">Helmeted guineafowl, Kenya</a> by Hobbyfotowiki, <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="noopener noreferrer">CC0</a>. Cropped and resized.</li>
+        <li><a href="https://commons.wikimedia.org/wiki/File:Numida_meleagris_coronatus,_skemerroepe,_Skeerpoort,_2021-12-31_18h13,_b.mp3" rel="noopener noreferrer">Helmeted guineafowl evening call, Skeerpoort</a> by JMK, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener noreferrer">CC BY-SA 4.0</a>. Unmodified.</li>
+      </ul>
+    </details>
+  </div>
+  <div class="wrap meta">
+    <span>South Africa</span>
+    <span>Clean data, moving together.</span>
+    <button class="motion-toggle" type="button" aria-pressed="false">Pause motion</button>
+    <a href="#top">Back to top <span aria-hidden="true">&uarr;</span></a>
+  </div>
+  <div class="wordmark" aria-hidden="true">
+    <svg class="wm wm-line" viewBox="0 0 1000 236" focusable="false"><text x="2" y="226" textLength="996" lengthAdjust="spacingAndGlyphs">Di-Khaka</text></svg>
+    <svg class="wm wm-fill" viewBox="0 0 1000 236" focusable="false"><defs><linearGradient id="wm-g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2F6FB5"/><stop offset=".55" stop-color="#D6453D"/><stop offset="1" stop-color="#E8D9A8"/></linearGradient></defs><text x="2" y="226" textLength="996" lengthAdjust="spacingAndGlyphs" fill="url(#wm-g)">Di-Khaka</text></svg>
+  </div>
+</footer>
+
+<dialog class="policy-dialog" id="policy-dialog" aria-labelledby="policy-dialog-title">
+  <div class="policy-dialog-bar">
+    <p class="policy-dialog-title" id="policy-dialog-title">Privacy policy</p>
+    <button class="policy-close" type="button">Close <span aria-hidden="true">&times;</span></button>
+  </div>
+  <div class="policy-dialog-body"></div>
+</dialog>
+
+<script src="assets/config.js?v=20261127f"></script>
+<script src="assets/home.js?v=20261127f"></script>
+</body>
+</html>

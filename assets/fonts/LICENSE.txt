@@ -1,0 +1,2 @@
+Bricolage Grotesque and Instrument Serif are licensed under the SIL Open Font License 1.1 (https://openfontlicense.org).
+Self-hosted so visitors' browsers do not contact any third party to load fonts.

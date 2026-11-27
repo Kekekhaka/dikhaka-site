@@ -1,1 +1,140 @@
-# Khaka Group site
+# Di-Khaka website
+
+Static site: `index.html`, `privacy.html`, `404.html`, `site-config.json`, `assets/` (styles, scripts, fonts, media, PNG favicons), `_headers` (security headers), `robots.txt`, `sitemap.xml` and `tests/`. No build step, no libraries.
+
+## What to replace
+
+Open `site-config.json` and replace every value in `[SQUARE BRACKETS]` with the real one. Keep the quotes and commas.
+
+| Key | Placeholder |
+| --- | --- |
+| company.legalName | [COMPANY LEGAL NAME] |
+| company.registrationNumber | [CIPC REGISTRATION NUMBER] |
+| company.address | [BUSINESS ADDRESS OR "Gauteng, South Africa"] |
+| company.phone | [PHONE] |
+| company.vatNumber | [VAT NUMBER IF APPLICABLE] |
+| company.bbbee | [LEVEL OR "EME affidavit available on request"] |
+| company.csdNumber | [CSD NUMBER] |
+| contact.email | [CONTACT EMAIL] |
+| contact.formEndpoint | [FORM ENDPOINT URL] (optional) |
+| contact.replyTime | [1-2 business days] (optional) |
+| privacy.informationOfficer | [INFORMATION OFFICER NAME] |
+| privacy.serviceProvider | [FORM OR EMAIL SERVICE PROVIDER NAME] |
+| privacy.hostingLocation | [HOSTING LOCATION] |
+| privacy.retentionPeriod | [RETENTION PERIOD, e.g. 12 months] |
+| privacy.cookies | [STATE "We do not use cookies or analytics" OR describe what is used] |
+| privacy.regulatorContact | [INFORMATION REGULATOR CONTACT DETAILS, ...] (check the regulator's website) |
+| privacy.lastUpdated | [DATE] |
+
+Quotes inside a value must be written as `\"` in JSON.
+
+## How the placeholders behave
+
+- Footer lines with a value still in square brackets are hidden.
+- The footer privacy link shows "coming soon" until **every** privacy-related value above is filled (plus legal name, registration number, address and email). Then it becomes a link to `privacy.html`.
+- `privacy.html` can still be opened directly while in draft; unfilled values are highlighted and a draft note is shown.
+- A "Contact details coming soon" card replaces the form until `contact.email` or `contact.formEndpoint` is filled.
+
+## Contact form
+
+The form checks name (2+ characters), email and message (10+ characters, not just spaces) in the browser, plus a consent box and a hidden spam trap. It then sends in one of three ways, depending on `site-config.json`:
+
+1. **`contact.formEndpoint` filled** (for example a Formspree URL): the form posts there, shows "Sending...", blocks double clicks and reports success or failure. Add that service's origin to `connect-src` in the Content-Security-Policy, in both `_headers` and the `<meta>` tag in `index.html`, or the browser will block it. The service must also validate on its side, because browser checks are easy to bypass.
+2. **Only `contact.email` filled:** the form opens the visitor's email app with the message ready.
+3. **Neither filled:** a "Contact details coming soon" card replaces the form.
+
+`contact.replyTime` (for example "2 business days") shows "We reply within ..." under the contact heading once filled. Whichever route you use, update the privacy policy values (service provider, hosting location, retention) to match.
+
+## Test locally
+
+The page reads `site-config.json` with `fetch`, so open it through a web server, not by double-clicking:
+
+```
+python -m http.server 8000
+```
+
+then visit http://localhost:8000.
+
+## Deploy
+
+Upload the whole folder to any static host (for example Azure Static Web Apps, Netlify, GitHub Pages or a normal web host). Make sure the site is served over HTTPS, as the privacy policy says. Keep `site-config.json` next to `index.html`.
+
+## 404 page
+
+`404.html` (with `assets/404.css`) shows when someone opens a missing address. Netlify, Cloudflare Pages and GitHub Pages pick it up automatically from the site root. On Apache, add `ErrorDocument 404 /404.html` to `.htaccess`. Its links and styles use root paths (`/assets/...`) so it works at any depth. If the site is hosted in a subfolder (for example a GitHub Pages project site), add that folder to those paths. After deploying, check in DevTools (Network tab) that a missing page returns status 404, not 200. The local `python -m http.server` does not use it; open `/404.html` directly to preview.
+
+## Before you publish
+
+- The privacy policy was checked by a qualified person on 27 November 2026. Have it checked again after any change to how personal information is handled. It is a plain-language summary, not legal advice.
+- Confirm current Information Regulator contact details on the regulator's website.
+- Animations switch off for visitors who have "reduce motion" set in their system.
+
+## Photos and sound
+
+`assets/media/` holds three guinea fowl photos and one call recording from Wikimedia Commons. All allow commercial use:
+
+- Head close-up: Charles J. Sharp, CC BY-SA 4.0 (cropped, resized)
+- Flock at a waterhole: Axel Tschentscher, CC BY-SA 4.0 (resized)
+- Pearl-spotted plumage: Hobbyfotowiki, CC0 (cropped, resized)
+- Evening call, Skeerpoort: JMK, CC BY-SA 4.0 (unmodified)
+
+The CC BY-SA licences require the credits, so keep the "Photo and sound credits" list in the footer and the photo captions. The call never autoplays. It plays only when a visitor presses "Hear the call", at about 15% volume with a fade in and out.
+
+## Share card
+
+`assets/og-card.png` (1200x630) is the preview image for links shared on WhatsApp, LinkedIn and similar. Social sites need a full address, so once you know the domain, change `og:image` in `index.html` to `https://<your-domain>/assets/og-card.png`.
+
+## Light and dark
+
+The page follows the visitor's light or dark setting. Colours live as tokens at the top of `assets/styles.css` (`--bg`, `--surface`, `--ink`, `--link`), with a dark set under `prefers-color-scheme: dark`. Headings use `clamp()` with a maximum no more than 2.5 times the minimum, so text still scales when visitors zoom to 200%.
+
+## Footer bird movement
+
+The walking guinea fowl in the footer are frames cut from real footage of a helmeted guineafowl at Kirstenbosch ([Wikimedia Commons, Spasimir Pilev, CC BY-SA 4.0](https://commons.wikimedia.org/wiki/File:Numida_meleagris_inKirstenbosch_National_Botanical_Garden.webm)). `assets/media/fowl-sprite.webp` (137 KB) is one strip of 19 cells: one walking stride (14 cells, 0.93 s), three pecking poses, a three-quarter view and a front view. In some walking frames the top of the back was outside the video, so it was rebuilt from a complete frame. The strip is shared under CC BY-SA 4.0, like the video.
+
+How it moves (`assets/home.js`):
+
+- The bird walks towards a spot set by how far down the page you are. The walking cell is chosen from the distance walked, using the measured foot travel per frame, so its feet stay planted.
+- Further behind means faster, up to 1.6 times its real foraging pace. The clip has no running, so there is no run.
+- When it has to go the other way it turns through a three-quarter and a front view, with a short pause.
+- Standing still, it does random short bouts of quick pecks.
+- The shadow follows the planted feet. Everything moves with `transform` only, from one animation loop that stops when the footer is off screen.
+- With reduced motion turned on, or after a visitor presses "Pause motion" in the footer, it stands still.
+- If the footer comes into view with the bird far from its spot, it starts at most 200 px away. On phones (600 px wide or less) it is shown at 128 px.
+
+## Pause motion
+
+The "Pause motion" button in the footer stops every animation on the page (tools strip, hero, reveals, footer bird), as WCAG 2.2.2 asks for motion that runs longer than five seconds. The choice is kept in the browser's `localStorage` under `dk-motion` (no personal information) and is applied before the page paints by `assets/js-flag.js`.
+
+Reference notes and the source clips are kept outside the site in `../reference/` and are not deployed.
+
+## Fonts
+
+Bricolage Grotesque and Instrument Serif (SIL Open Font License) are self-hosted in `assets/fonts/`, so visitors' browsers never contact a third party to load them.
+
+## Security headers
+
+`_headers` sets HTTPS-only (HSTS), a strict Content-Security-Policy, and short HTML caching. Netlify and Cloudflare Pages read this file as is. On other hosts, copy the same headers into the host's settings. The pages also carry the CSP in a `<meta>` tag as a fallback, but `frame-ancestors` only works as a real header.
+
+## Tests
+
+```
+node --test tests/site.test.mjs
+```
+
+Checks that every brief placeholder is in the config, every key the pages use exists, footer lines start hidden, there are no inline scripts or styles (needed for the CSP), required copy and the 11 privacy sections are present, and the text colours meet AA contrast.
+
+## Built from the Lekgotla design, with changes
+
+Lekgotla's approved design proposed an Astro build plus an AWS contact API (Lambda, DynamoDB, an email provider). That is more than the brief asks for, so it is **not built**. What was taken from the design:
+
+- Strict CSP and security headers, no inline scripts or styles.
+- Contact form safeguards: consent box, hidden honeypot field, length limits, rejection of line breaks and control characters.
+- A "Contact details coming soon" card instead of the form until the contact email is filled in.
+- `schemaVersion` in the config, the design's microcopy, and tests.
+
+Known differences: the page reads `site-config.json` at load time (as the brief asks), so that file is publicly readable. It only holds business details you chose to publish, but keep secrets out of it. The form opens the visitor's email app rather than posting to an API. If you add the API later, add rate limits, an idempotency key and a signed data processing agreement with the provider, and update the privacy policy values.
+
+## Updating CSS or JavaScript
+
+Browsers keep `assets/` files for a day (see `_headers`). The pages load them with a version tag, for example `assets/styles.css?v=20261127f`. The bird image `fowl-sprite.webp` carries the same tag, because the walking distances in `home.js` only fit that exact image. After changing any CSS, JS or the bird image, change the tag everywhere in `index.html`, `privacy.html` and `404.html` so visitors get the new files straight away. The home page itself (`/`) and other pages are cached for only 60 seconds.
