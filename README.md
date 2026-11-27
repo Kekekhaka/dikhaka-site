@@ -66,7 +66,7 @@ python -m http.server 8000 --bind 127.0.0.1 --directory dist
 
 Publish only the site files, never the whole repository (it holds `README.md`, `brief.md`, `tests/` and git history). `scripts/build.sh` copies the public files into `dist/`:
 
-- **Live now (Cloudflare Worker with static assets, `dikhaka`):** https://dikhaka.220404773.workers.dev. To update: run `sh scripts/build.sh`, then in Cloudflare open Workers & Pages → dikhaka → **New deployment** and upload the `dist` folder. Then run `PROD_URL=https://dikhaka.220404773.workers.dev node --test tests/`.
+- **Live now: https://dikhaka.co.za** (and www), served by the Cloudflare Worker `dikhaka` with static assets (also at https://dikhaka.220404773.workers.dev). DNS is on Cloudflare; email stays at Absolute Hosting (MX, SPF, DKIM, DMARC and the mail CNAMEs are DNS only, grey cloud). To update: run `sh scripts/build.sh`, then in Cloudflare open Workers & Pages → dikhaka → **New deployment** and upload the `dist` folder. Then run `PROD_URL=https://dikhaka.co.za node --test tests/`.
 - **Cloudflare Pages (alternative, or once the code is on GitHub):** build command `sh scripts/build.sh`, build output directory `dist`.
 - **Other hosts:** run `sh scripts/build.sh` and upload the contents of `dist/`.
 
