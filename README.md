@@ -37,13 +37,22 @@ Quotes inside a value must be written as `\"` in JSON.
 
 ## Contact form
 
-The form checks name (2+ characters), email and message (10+ characters, not just spaces) in the browser, plus a consent box and a hidden spam trap. It then sends in one of three ways, depending on `site-config.json`:
+The form checks name (2+ characters), email and message (10+ characters, not just spaces) in the browser, plus a consent box and a hidden spam trap. It then sends in one of two ways, depending on `site-config.json`:
 
-1. **`contact.formEndpoint` filled** (for example a Formspree URL): the form posts there, shows "Sending...", blocks double clicks and reports success or failure. Add that service's origin to `connect-src` in the Content-Security-Policy, in both `_headers` and the `<meta>` tag in `index.html`, or the browser will block it. The service must also validate on its side, because browser checks are easy to bypass.
-2. **Only `contact.email` filled:** the form opens the visitor's email app with the message ready.
-3. **Neither filled:** a "Contact details coming soon" card replaces the form.
+1. **`contact.formEndpoint` is `/api/contact` and `contact.turnstileSiteKey` is filled (the live setup):** when the visitor first clicks into the form, the page loads Cloudflare Turnstile (a spam check, usually invisible). On Send, the form posts to `/api/contact` on our own Worker (`worker/index.js`). The Worker checks the origin, a rate limit (5 per minute per IP), the fields again and the Turnstile token, then sends one plain-text email to `MAIL_TO` (hello@) through Azure Communication Services, with the visitor's address as Reply-To. Nothing is stored and nothing about the visitor is logged.
+2. **Otherwise (no site key yet):** the form opens the visitor's email app with the message ready, addressed to `contact.email`.
 
-`contact.replyTime` (for example "2 business days") shows "We reply within ..." under the contact heading once filled. Whichever route you use, update the privacy policy values (service provider, hosting location, retention) to match.
+If `contact.email` is also empty, a "Contact details coming soon" card replaces the form. `contact.replyTime` (for example "2 business days") shows "We reply within ..." under the contact heading once filled.
+
+### Setting up the contact API (once)
+
+1. **Azure Communication Services (email):** in the Azure portal create a *Communication Services* resource and an *Email Communication Services* resource (pick the data location closest to South Africa that is offered). In the email resource add an **Azure managed domain** (sender `DoNotReply@<random>.azurecomm.net`) and connect it to the Communication Services resource. In the Communication Services resource open **Keys** and note the **Endpoint** and **Primary key**.
+2. **Cloudflare Turnstile:** Cloudflare dashboard → Turnstile → Add widget; hostnames `dikhaka.co.za`, `www.dikhaka.co.za`, `dikhaka.220404773.workers.dev`; mode *Managed*. Put the **site key** (public) in `site-config.json` → `contact.turnstileSiteKey`; keep the **secret key** for step 3.
+3. **Secrets on the Worker** (Cloudflare → Workers & Pages → dikhaka → Settings → Variables and Secrets → Add, type *Secret*): `ACS_ENDPOINT`, `ACS_ACCESS_KEY`, `TURNSTILE_SECRET`. Never put these in the repository.
+4. **Sender:** set `MAIL_FROM` in `wrangler.jsonc` to the `DoNotReply@…azurecomm.net` address from step 1.
+5. Deploy (below), then send a test message from the live site.
+
+The API changes who handles visitors' messages, so `site-config.json` names Cloudflare and Microsoft Azure as service providers. **Have the privacy policy re-checked** before turning the site key on, then update `privacy.lastUpdated`.
 
 ## Test locally
 
@@ -66,7 +75,16 @@ python -m http.server 8000 --bind 127.0.0.1 --directory dist
 
 Publish only the site files, never the whole repository (it holds `README.md`, `brief.md`, `tests/` and git history). `scripts/build.sh` copies the public files into `dist/`:
 
-- **Live now: https://dikhaka.co.za** (and www), served by the Cloudflare Worker `dikhaka` with static assets (also at https://dikhaka.220404773.workers.dev). DNS is on Cloudflare; email stays at Absolute Hosting (MX, SPF, DKIM, DMARC and the mail CNAMEs are DNS only, grey cloud). To update: run `sh scripts/build.sh`, then in Cloudflare open Workers & Pages → dikhaka → **New deployment** and upload the `dist` folder. Then run `PROD_URL=https://dikhaka.co.za node --test tests/`.
+- **Live now: https://dikhaka.co.za** (and www), served by the Cloudflare Worker `dikhaka` (also at https://dikhaka.220404773.workers.dev). `wrangler.jsonc` serves the static files from `dist/` and runs `worker/index.js` only for `/api/contact`. DNS is on Cloudflare; email stays at Absolute Hosting (MX, SPF, DKIM, DMARC and the mail CNAMEs are DNS only, grey cloud). To update:
+
+  ```
+  node --test tests/
+  sh scripts/build.sh
+  npx wrangler deploy
+  PROD_URL=https://dikhaka.co.za node --test tests/
+  ```
+
+  The first time, `npx wrangler login` opens the browser to sign in to Cloudflare. On this laptop the installed npm is broken, so use the portable Node in `C:/Users/keke.khaka/tools/node-v26.13.1-win-x64` (put it first on PATH).
 - **Cloudflare Pages (alternative, or once the code is on GitHub):** build command `sh scripts/build.sh`, build output directory `dist`.
 - **Other hosts:** run `sh scripts/build.sh` and upload the contents of `dist/`.
 
@@ -180,4 +198,4 @@ Known differences: the page reads `site-config.json` at load time (as the brief 
 
 ## Updating CSS or JavaScript
 
-Browsers keep `assets/` files for a day (see `_headers`). The pages load them with a version tag, for example `assets/styles.css?v=20261127j`. The bird image `fowl-sprite.webp` carries the same tag, because the walking distances in `home.js` only fit that exact image. After changing any CSS, JS or the bird image, change the tag everywhere in `index.html`, `privacy.html` and `404.html` so visitors get the new files straight away. The home page itself (`/`) and other pages are cached for only 60 seconds.
+Browsers keep `assets/` files for a day (see `_headers`). The pages load them with a version tag, for example `assets/styles.css?v=20261127l`. The bird image `fowl-sprite.webp` carries the same tag, because the walking distances in `home.js` only fit that exact image. After changing any CSS, JS or the bird image, change the tag everywhere in `index.html`, `privacy.html` and `404.html` so visitors get the new files straight away. The home page itself (`/`) and other pages are cached for only 60 seconds.

@@ -25,6 +25,7 @@ test('every placeholder in the briefs is in site-config.json exactly as written'
   const filled = new Set([
     "[CONTACT EMAIL]",
     "[FORM OR EMAIL SERVICE PROVIDER NAME]",
+    "[FORM ENDPOINT URL]",
     "[STATE \"We do not use cookies or analytics\" OR describe what is used]",
     "[COMPANY LEGAL NAME]",
     "[CIPC REGISTRATION NUMBER]",
@@ -164,10 +165,10 @@ test('FAQ answers use only facts already on the site', () => {
   assert.doesNotMatch(faq, /(guarantee|award|client|R\d|price)/i);
 });
 
-test('form has minimum lengths and the optional endpoint and reply time are placeholders', () => {
+test('form has minimum lengths, posts to our own endpoint, and the reply time is a placeholder', () => {
   assert.match(index, /name="name"[^>]*minlength="2"/);
   assert.match(index, /name="message"[^>]*minlength="10"/);
-  assert.equal(cfg.contact.formEndpoint, '[FORM ENDPOINT URL]');
+  assert.equal(cfg.contact.formEndpoint, '/api/contact');
   assert.equal(cfg.contact.replyTime, '[1-2 business days]');
 });
 
@@ -492,7 +493,7 @@ test('without JavaScript the form is hidden and the email address is shown', () 
 
 test('a filled form endpoint must be allowed by connect-src everywhere', () => {
   const ep = cfg.contact.formEndpoint;
-  if (/\[[^\]]+\]/.test(ep) || !ep) return;
+  if (/\[[^\]]+\]/.test(ep) || !ep || ep.startsWith('/')) return; // same origin: allowed by connect-src 'self'
   const origin = new URL(ep).origin;
   for (const src of [read('_headers'), index, privacy]) assert.ok(src.includes(origin), 'connect-src must include ' + origin);
 });
@@ -525,4 +526,26 @@ test('content is revealed even if home.js fails to run', () => {
 
 test('apple touch icon stays small', () => {
   assert.ok(statSync(new URL('../assets/apple-touch-icon.png', import.meta.url)).size <= 25_000);
+});
+
+test('phones show the bird photo and keep the flock art below the buttons', () => {
+  const block = css.slice(css.indexOf('Phones and tablets (under 1000px)'));
+  assert.match(block, /\.hero-photo \{ display: block;/);
+  assert.match(block, /\.hero-art \{ position: relative; inset: auto; order: 2;/);
+  assert.match(css, /^\.hero-actions \.sound \{ display: none; \}/m);
+});
+
+test('wordmark still fills on browsers without scroll timelines', () => {
+  assert.match(css, /@supports not \(animation-timeline: view\(\)\)/);
+  assert.match(homeJs, /CSS\.supports\('animation-timeline: view\(\)'\)/);
+  assert.match(homeJs, /wordmark\.classList\.toggle\('wm-on', e\.isIntersecting\)/);
+});
+
+test('Turnstile is the only other site allowed, and only for scripts and its frame', () => {
+  const csp = headers.match(/Content-Security-Policy: (.+)/)[1];
+  assert.match(csp, /script-src 'self' https:\/\/challenges\.cloudflare\.com;/);
+  assert.match(csp, /frame-src https:\/\/challenges\.cloudflare\.com;/);
+  assert.match(csp, /connect-src 'self';/);
+  assert.match(homeJs, /form\.addEventListener\('focusin'/, 'Turnstile loads only when the form is used');
+  assert.doesNotMatch(index, /challenges\.cloudflare\.com\/turnstile/, 'no Turnstile script tag in the page itself');
 });

@@ -1,0 +1,29 @@
+{
+  // Cloudflare Worker "dikhaka": static site from dist/ plus POST /api/contact.
+  // Deploy: sh scripts/build.sh && npx wrangler deploy
+  // Secrets (set once in Cloudflare, not here): ACS_ENDPOINT, ACS_ACCESS_KEY, TURNSTILE_SECRET
+  "name": "dikhaka",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-11-27",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"],
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    { "pattern": "dikhaka.co.za", "custom_domain": true },
+    { "pattern": "www.dikhaka.co.za", "custom_domain": true }
+  ],
+  "vars": {
+    "MAIL_TO": "hello@dikhaka.co.za",
+    "MAIL_FROM": "SET_ME_DoNotReply@your-azure-managed-domain.azurecomm.net",
+    "ALLOWED_ORIGINS": "https://dikhaka.co.za,https://www.dikhaka.co.za,https://dikhaka.220404773.workers.dev",
+    "TURNSTILE_HOSTNAMES": "dikhaka.co.za,www.dikhaka.co.za,dikhaka.220404773.workers.dev"
+  },
+  // At most 5 contact submissions per minute from one IP address.
+  "ratelimits": [
+    { "name": "CONTACT_LIMIT", "namespace_id": "4101", "simple": { "limit": 5, "period": 60 } }
+  ],
+  "observability": { "enabled": false }
+}

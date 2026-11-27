@@ -11,16 +11,17 @@
   },
   "contact": {
     "email": "hello@dikhaka.co.za",
-    "formEndpoint": "[FORM ENDPOINT URL]",
-    "replyTime": "[1-2 business days]"
+    "formEndpoint": "/api/contact",
+    "replyTime": "[1-2 business days]",
+    "turnstileSiteKey": "[TURNSTILE SITE KEY]"
   },
   "privacy": {
     "informationOfficer": "Kekeletso Khaka",
-    "serviceProvider": "Absolute Hosting (our email provider, based in South Africa)",
-    "hostingLocation": "South Africa, in our mailbox with Absolute Hosting",
+    "serviceProvider": "Cloudflare (hosts the website and runs the Turnstile spam check on the form), Microsoft Azure Communication Services (delivers the form message to our mailbox) and Absolute Hosting (our email provider, based in South Africa)",
+    "hostingLocation": "South Africa, in our mailbox with Absolute Hosting. On the way, the form message passes through Cloudflare and Microsoft Azure, which do not keep a copy for us",
     "retentionPeriod": "12 months",
-    "cookies": "We do not use cookies or analytics. If you press \"Pause motion\", your browser remembers that choice on your own device; it is not sent to us.",
+    "cookies": "We do not use cookies or analytics. When you use the contact form, Cloudflare Turnstile checks that you are not a bot; Cloudflare processes technical details about your browser for that check only. If you press \"Pause motion\", your browser remembers that choice on your own device; it is not sent to us.",
     "regulatorContact": "Information Regulator, Woodmead North Office Park, 54 Maxwell Drive, Woodmead, Johannesburg, 2191; enquiries@inforegulator.org.za; inforegulator.org.za",
-    "lastUpdated": "27 November 2026"
+    "lastUpdated": "27 November 2026 (contact form update, awaiting review)"
   }
 }

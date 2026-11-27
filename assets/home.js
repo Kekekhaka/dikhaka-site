@@ -189,6 +189,15 @@
     document.querySelectorAll('.marquee, .process').forEach(function (s) { loopWatch.observe(s); });
   }
 
+  // Footer wordmark fill for browsers without CSS scroll timelines: fill when in view, empty when scrolled away.
+  var wordmark = document.querySelector('.wordmark');
+  var scrollTimelines = window.CSS && CSS.supports && CSS.supports('animation-timeline: view()');
+  if (wordmark && !scrollTimelines && 'IntersectionObserver' in window && !reduced) {
+    new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { wordmark.classList.toggle('wm-on', e.isIntersecting); });
+    }, { threshold: 0.35 }).observe(wordmark);
+  }
+
   /* ---------- Header state, scroll progress, mobile menu ---------- */
   var header = document.getElementById('site-header');
   var bar = document.getElementById('progress');
@@ -496,6 +505,38 @@
       var f = document.getElementById(id);
       if (f) f.addEventListener(f.type === 'checkbox' ? 'change' : 'input', function () { if (f.hasAttribute('aria-invalid')) showError(f); });
     });
+    // Spam check (Cloudflare Turnstile). Loaded only when the visitor starts using the form, so the rest of
+    // the page makes no request to another site.
+    var tsWidget = null, tsLoading = null;
+    var loadTurnstile = function (siteKey) {
+      if (tsLoading) return tsLoading;
+      tsLoading = new Promise(function (resolve, reject) {
+        window.dkTurnstileLoaded = function () {
+          try {
+            tsWidget = window.turnstile.render('#ts-box', { sitekey: siteKey, action: 'contact', theme: 'dark', size: 'flexible' });
+            resolve();
+          } catch (e) { reject(e); }
+        };
+        var s = document.createElement('script');
+        s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=dkTurnstileLoaded';
+        s.async = true;
+        s.onerror = function () { tsLoading = null; reject(new Error('turnstile')); };
+        document.head.appendChild(s);
+      });
+      return tsLoading;
+    };
+    var apiReady = function (cfg) {
+      var filled = window.siteConfigHelpers && window.siteConfigHelpers.filled;
+      var contact = (cfg && cfg.contact) || {};
+      return !!(filled && filled(contact.formEndpoint) && filled(contact.turnstileSiteKey)) && contact;
+    };
+    form.addEventListener('focusin', function () {
+      Promise.resolve(window.siteConfigReady).then(function (cfg) {
+        var contact = apiReady(cfg);
+        if (contact) loadTurnstile(contact.turnstileSiteKey).catch(function () {});
+      });
+    }, { once: true });
+
     form.addEventListener('submit', function (ev) {
       ev.preventDefault();
       say('');
@@ -534,20 +575,36 @@
         var contact = (cfg && cfg.contact) || {};
         var to = contact.email, endpoint = contact.formEndpoint;
 
-        // A form service is set up: post to it. It must validate again on its side.
-        if (filled(endpoint)) {
+        // Our own endpoint (/api/contact on the Worker) is set up: send from the page, no email app needed.
+        if (apiReady(cfg)) {
+          if (!d.get('cf-turnstile-response')) {
+            say('One moment: the spam check is still running. Press Send again when it shows a tick.', true);
+            loadTurnstile(contact.turnstileSiteKey).catch(function () {
+              say('The spam check could not load. Please email ' + to + ' directly.', true);
+            });
+            return;
+          }
           button.disabled = true;
           say('Sending...');
+          var resetCheck = function () { if (window.turnstile && tsWidget !== null) window.turnstile.reset(tsWidget); };
           fetch(endpoint, { method: 'POST', body: d, headers: { Accept: 'application/json' } })
             .then(function (res) {
-              if (!res.ok) throw new Error('HTTP ' + res.status);
-              form.reset();
-              say('Thank you. Your message has been sent and we will reply to you.');
+              return res.json().catch(function () { return {}; }).then(function (out) {
+                if (res.ok && out.ok) {
+                  form.reset();
+                  say('Thank you. Your message has been sent and we will reply to you.');
+                  return;
+                }
+                var why = out.error;
+                if (res.status === 429) say('Too many messages in a short time. Please wait a minute and try again.', true);
+                else if (why === 'turnstile') say('The spam check expired. Please press Send again.', true);
+                else say('Sorry, that did not send. Please try again' + (filled(to) ? ' or email ' + to : '') + '.', true);
+              });
             })
             .catch(function () {
               say('Sorry, that did not send. Please try again' + (filled(to) ? ' or email ' + to : '') + '.', true);
             })
-            .then(function () { button.disabled = false; });
+            .then(function () { button.disabled = false; resetCheck(); });
           return;
         }
         if (!filled(to)) {

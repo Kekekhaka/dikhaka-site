@@ -527,3 +527,25 @@ html:not(.js) .form-card { display: none; }
   .values { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
   .vphoto { width: 88px; height: 88px; }
 }
+
+/* ---------- Phones and tablets (under 1000px): photo shown, flock art below the text (no overlap) ---------- */
+.hero-actions .sound { display: none; }
+@media (max-width: 999px) {
+  .hero { min-height: auto; padding-bottom: 0; }
+  .hero-photo { display: block; margin-top: 8px; }
+  .photo-ring { width: min(240px, 62vw); }
+  .hero-art { position: relative; inset: auto; order: 2; width: 100%; height: 440px; margin-top: 12px; }
+}
+
+/* ---------- Browsers without scroll timelines (older iPhone Safari, Firefox): JS adds .wm-on when the footer is in view ---------- */
+@supports not (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .js .wm-fill { clip-path: inset(0 100% 0 0); transition: clip-path 1.8s var(--ease); }
+    .js .wordmark.wm-on .wm-fill { clip-path: inset(0 0 0 0); }
+  }
+}
+.motion-paused .wm-fill { clip-path: none !important; }
+
+/* Turnstile spam check in the contact form */
+.ts-box:empty { display: none; }
+.ts-box { min-height: 65px; }
