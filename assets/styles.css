@@ -511,3 +511,19 @@ html.motion-paused { scroll-behavior: auto; }
 
 /* Without JavaScript the form cannot send (form-action 'none'); the <noscript> email line shows instead. */
 html:not(.js) .form-card { display: none; }
+
+/* Inline form errors (shown under each field, linked with aria-describedby) */
+.field-error { margin: 4px 0 0; font-size: .85rem; font-weight: 600; color: var(--ivory); }
+.field-error::before { content: "! "; color: var(--coral-text, var(--coral)); }
+.form-card [aria-invalid="true"] { border-bottom-color: var(--coral) !important; }
+.check input[aria-invalid="true"] { outline: 2px solid var(--coral); outline-offset: 2px; }
+
+/* Fail-safe: if home.js never runs, reveal content after 3 s instead of leaving it invisible */
+.js:not(.home-ready) .reveal { animation: reveal-failsafe .4s ease 3s forwards; }
+@keyframes reveal-failsafe { to { opacity: 1; transform: none; } }
+
+/* Phones: value cards two per row, smaller photo */
+@media (max-width: 479px) {
+  .values { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .vphoto { width: 88px; height: 88px; }
+}

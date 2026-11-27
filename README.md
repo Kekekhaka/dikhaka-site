@@ -130,6 +130,34 @@ Bricolage Grotesque and Instrument Serif (SIL Open Font License) are self-hosted
 
 `_headers` sets HTTPS-only (HSTS), a strict Content-Security-Policy, and short HTML caching. Netlify and Cloudflare Pages read this file as is. On other hosts, copy the same headers into the host's settings. The pages also carry the CSP in a `<meta>` tag as a fallback, but `frame-ancestors` only works as a real header.
 
+## Owner security checklist (from the Lekgotla audit)
+
+The website stores no personal information; enquiries live only in the email mailbox. These account settings protect that mailbox, the domain and the deploy path. Tick them off and keep this list current.
+
+**Email (Absolute Hosting)**
+- [ ] **Mailbox 2FA on** for `kekeletso.khaka@dikhaka.co.za` (webmail → Settings → Security → two-step authentication, authenticator app). Use an app password in Outlook if it stops logging in. Long unique password in a password manager.
+- [ ] **DMARC reports:** `_dmarc` TXT = `v=DMARC1; p=none; rua=mailto:hello@dikhaka.co.za`. After 2–4 weeks of clean reports: `p=quarantine`, later `p=reject; adkim=s; aspf=s`.
+- [ ] **SPF without `a`:** `@` TXT = `v=spf1 mx include:_spf.absolutehosting.joburg ~all` (the `a` would authorise the web host, which never sends mail). Change `~all` to `-all` once DMARC reports show no other senders.
+- [ ] **DKIM key at least 2048-bit** (check the length in the DKIM tab or with MXToolbox DKIM Lookup).
+- [ ] **Encryption confirmed in writing:** ask Absolute to confirm that IMAP/SMTP require TLS and that mailboxes are encrypted at rest. Record the reply here: _date, reference_. Use only IMAPS 993 and SMTPS 465 / 587 STARTTLS in mail apps.
+
+**Retention: delete enquiries after 12 months** (the privacy policy promises this)
+- Owner: Kekeletso Khaka. When: the first working day of every month.
+- In webmail, search the inbox and the Sent folder for enquiry emails (subject starts "Enquiry from") older than 12 months, delete them, then empty Deleted Items. If webmail offers an automatic clean-up rule for a folder, file enquiries in an "Enquiries" folder and set it to delete items older than 365 days.
+- Log each run in one line (date, how many deleted) in a private note.
+
+**Domain and DNS (Absolute Hosting client area)**
+- [ ] Domain **transfer lock** on (`clientTransferProhibited`), and a registry lock if offered.
+- [ ] **Expiry and DNS-change notifications** on; auto-renew stays on.
+- [ ] Client-area 2FA covers domain and DNS management (not only billing).
+- [ ] Monthly: check that NS is `ns1`–`ns4.mydnscloud.com` and MX is `s1.ahmail.co.za` (mxtoolbox.com).
+
+**Deploy path (GitHub and Cloudflare)**
+- [ ] 2FA on the GitHub and Cloudflare accounts.
+- [ ] Private repository; protect the default branch (no force-push; review before merging changes to `_headers`, `assets/*.js`, `site-config.json`).
+- [ ] Run `node --test tests/` before every deploy, and `PROD_URL=https://dikhaka.co.za node --test tests/` after it.
+- [ ] Cloudflare Pages build command `sh scripts/build.sh`, output `dist`.
+
 ## Tests
 
 ```
@@ -151,4 +179,4 @@ Known differences: the page reads `site-config.json` at load time (as the brief 
 
 ## Updating CSS or JavaScript
 
-Browsers keep `assets/` files for a day (see `_headers`). The pages load them with a version tag, for example `assets/styles.css?v=20261127i`. The bird image `fowl-sprite.webp` carries the same tag, because the walking distances in `home.js` only fit that exact image. After changing any CSS, JS or the bird image, change the tag everywhere in `index.html`, `privacy.html` and `404.html` so visitors get the new files straight away. The home page itself (`/`) and other pages are cached for only 60 seconds.
+Browsers keep `assets/` files for a day (see `_headers`). The pages load them with a version tag, for example `assets/styles.css?v=20261127j`. The bird image `fowl-sprite.webp` carries the same tag, because the walking distances in `home.js` only fit that exact image. After changing any CSS, JS or the bird image, change the tag everywhere in `index.html`, `privacy.html` and `404.html` so visitors get the new files straight away. The home page itself (`/`) and other pages are cached for only 60 seconds.

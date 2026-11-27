@@ -26,8 +26,8 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/styles.css?v=20261127i">
-<script src="assets/js-flag.js?v=20261127i"></script>
+<link rel="stylesheet" href="assets/styles.css?v=20261127j">
+<script src="assets/js-flag.js?v=20261127j"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -288,12 +288,13 @@
         <noscript><p class="lede">Email us at <a href="mailto:hello@dikhaka.co.za">hello@dikhaka.co.za</a>.</p></noscript>
         <div class="form-card">
           <form id="contact-form" novalidate>
-            <div><label for="name">Your name</label><input type="text" id="name" name="name" autocomplete="name" minlength="2" maxlength="100" required></div>
-            <div><label for="email">Email address</label><input type="email" id="email" name="email" autocomplete="email" maxlength="254" required></div>
-            <div><label for="message">What do you need help with?</label><textarea id="message" name="message" minlength="10" maxlength="5000" required></textarea></div>
+            <div><label for="name">Your name</label><input type="text" id="name" name="name" autocomplete="name" minlength="2" maxlength="100" required><p class="field-error" id="name-err" hidden></p></div>
+            <div><label for="email">Email address</label><input type="email" id="email" name="email" autocomplete="email" maxlength="254" required><p class="field-error" id="email-err" hidden></p></div>
+            <div><label for="message">What do you need help with?</label><textarea id="message" name="message" minlength="10" maxlength="5000" required></textarea><p class="field-error" id="message-err" hidden></p></div>
             <div class="trap" aria-hidden="true"><label for="dk_trap">Leave this field empty</label><input type="text" id="dk_trap" name="dk_trap" tabindex="-1" autocomplete="off"></div>
-            <label class="check"><input type="checkbox" name="consent" required>
+            <label class="check"><input type="checkbox" id="consent" name="consent" required>
               <span>I agree to Di-Khaka using this information to reply to me.</span></label>
+            <p class="field-error" id="consent-err" hidden></p>
             <label class="check"><input type="checkbox" name="followup">
               <span>Optional: you may also follow up with me about your services.</span></label>
             <p class="hint">
@@ -311,7 +312,7 @@
 <!-- 8. Footer -->
 <footer class="site-footer">
   <div class="walkway" aria-hidden="true">
-    <span class="walker"><span class="shadow"></span><span class="facing"><span class="cel"><img class="walker-img deco" src="assets/media/fowl-sprite.webp?v=20261127i" width="3401" height="128" alt="" loading="lazy" decoding="async"></span></span></span>
+    <span class="walker"><span class="shadow"></span><span class="facing"><span class="cel"><img class="walker-img deco" src="assets/media/fowl-sprite.webp?v=20261127j" width="3401" height="128" alt="" loading="lazy" decoding="async"></span></span></span>
   </div>
   <div class="wrap footer-body">
     <div>
@@ -364,7 +365,7 @@
   <div class="policy-dialog-body"></div>
 </dialog>
 
-<script src="assets/config.js?v=20261127i"></script>
-<script src="assets/home.js?v=20261127i"></script>
+<script src="assets/config.js?v=20261127j"></script>
+<script src="assets/home.js?v=20261127j"></script>
 </body>
 </html>

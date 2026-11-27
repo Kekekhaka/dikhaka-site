@@ -510,3 +510,19 @@ test('section heading entrance is not cancelled by the exit animation', () => {
   assert.match(css, /animation: head-in linear both, head-out linear forwards;/);
   assert.match(css, /\.wordmark \{ animation: wm-rise/);
 });
+
+test('form errors stay on screen and are linked to their fields', () => {
+  for (const id of ['name', 'email', 'message', 'consent']) assert.match(index, new RegExp('<p class="field-error" id="' + id + '-err" hidden></p>'));
+  assert.match(homeJs, /setAttribute\('aria-invalid', 'true'\)/);
+  assert.match(homeJs, /setAttribute\('aria-describedby', box\.id\)/);
+  assert.doesNotMatch(homeJs, /form\.reportValidity\(\)/);
+});
+
+test('content is revealed even if home.js fails to run', () => {
+  assert.match(css, /\.js:not\(\.home-ready\) \.reveal \{ animation: reveal-failsafe/);
+  assert.match(homeJs, /root\.classList\.add\('home-ready'\)/);
+});
+
+test('apple touch icon stays small', () => {
+  assert.ok(statSync(new URL('../assets/apple-touch-icon.png', import.meta.url)).size <= 25_000);
+});

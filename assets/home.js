@@ -3,6 +3,7 @@
   var NS = 'http://www.w3.org/2000/svg';
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var root = document.documentElement;
+  root.classList.add('home-ready'); // switches off the CSS reveal fail-safe
   // "Pause motion" button in the footer (set before paint by js-flag.js, kept in localStorage).
   function paused() { return root.classList.contains('motion-paused'); }
 
@@ -480,12 +481,38 @@
     };
     messageField.addEventListener('input', checkMessage);
     nameField.addEventListener('input', checkName);
+    // Errors stay on screen under each field (not only as browser bubbles) and are linked with aria-describedby.
+    var FIELDS = ['name', 'email', 'message', 'consent'];
+    var showError = function (field) {
+      var box = document.getElementById(field.id + '-err');
+      if (!box) return;
+      var bad = !field.validity.valid;
+      box.textContent = bad ? field.validationMessage : '';
+      box.hidden = !bad;
+      if (bad) { field.setAttribute('aria-invalid', 'true'); field.setAttribute('aria-describedby', box.id); }
+      else { field.removeAttribute('aria-invalid'); field.removeAttribute('aria-describedby'); }
+    };
+    FIELDS.forEach(function (id) {
+      var f = document.getElementById(id);
+      if (f) f.addEventListener(f.type === 'checkbox' ? 'change' : 'input', function () { if (f.hasAttribute('aria-invalid')) showError(f); });
+    });
     form.addEventListener('submit', function (ev) {
       ev.preventDefault();
       say('');
       checkName();
       checkMessage();
-      if (!form.checkValidity()) { form.reportValidity(); return; }
+      if (!form.checkValidity()) {
+        var first = null;
+        FIELDS.forEach(function (id) {
+          var f = document.getElementById(id);
+          if (!f) return;
+          showError(f);
+          if (!first && !f.validity.valid) first = f;
+        });
+        say('Please fix the highlighted fields.', true);
+        if (first) first.focus();
+        return;
+      }
       var d = new FormData(form);
       // Honeypot: real visitors never see this field, so a value means a bot. Do nothing.
       if (d.get('dk_trap')) { say('Thank you.'); return; }
