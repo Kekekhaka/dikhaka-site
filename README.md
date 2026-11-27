@@ -66,7 +66,8 @@ python -m http.server 8000 --bind 127.0.0.1 --directory dist
 
 Publish only the site files, never the whole repository (it holds `README.md`, `brief.md`, `tests/` and git history). `scripts/build.sh` copies the public files into `dist/`:
 
-- **Cloudflare Pages:** build command `sh scripts/build.sh`, build output directory `dist`.
+- **Live now (Cloudflare Worker with static assets, `dikhaka`):** https://dikhaka.220404773.workers.dev. To update: run `sh scripts/build.sh`, then in Cloudflare open Workers & Pages → dikhaka → **New deployment** and upload the `dist` folder. Then run `PROD_URL=https://dikhaka.220404773.workers.dev node --test tests/`.
+- **Cloudflare Pages (alternative, or once the code is on GitHub):** build command `sh scripts/build.sh`, build output directory `dist`.
 - **Other hosts:** run `sh scripts/build.sh` and upload the contents of `dist/`.
 
 Serve the site over HTTPS, as the privacy policy says. After every deploy, check the headers: `PROD_URL=https://dikhaka.co.za node --test tests/` runs an extra test that fetches the live site and fails if any security header is missing.
