@@ -54,7 +54,7 @@ test('footer lines are hidden by default', () => {
 
 test('pages have no inline scripts, inline styles or inline event handlers (CSP)', () => {
   for (const html of [index, privacy]) {
-    assert.doesNotMatch(html, /<script(?![^>]*\bsrc=)[^>]*>/i);
+    assert.doesNotMatch(html, /<script(?![^>]*\b(src=|type="application\/ld\+json"))[^>]*>/i);
     assert.doesNotMatch(html, /\sstyle=/i);
     assert.doesNotMatch(html, /\son[a-z]+=/i);
     assert.match(html, /Content-Security-Policy/);
@@ -246,8 +246,8 @@ test('hero photo hidden on phones is not fetched with high priority', () => {
 
 test('approved privacy page can be found by search engines', () => {
   assert.doesNotMatch(privacy, /noindex/);
-  assert.match(privacy, /<link rel="canonical" href="https:\/\/dikhaka\.co\.za\/privacy\.html">/);
-  assert.match(read('sitemap.xml'), /<loc>https:\/\/dikhaka\.co\.za\/privacy\.html<\/loc>/);
+  assert.match(privacy, /<link rel="canonical" href="https:\/\/dikhaka\.co\.za\/privacy">/);
+  assert.match(read('sitemap.xml'), /<loc>https:\/\/dikhaka\.co\.za\/privacy<\/loc>/);
 });
 
 test('contact section and dark cards set their own focus colours', () => {
@@ -264,9 +264,8 @@ test('endless animations pause when off-screen', () => {
   assert.match(homeJs, /classList\.toggle\('offscreen'/);
 });
 
-test('mailto body is capped so mail apps do not cut it off', () => {
-  assert.match(homeJs, /var MAX_MAILTO = \d+;/);
-  assert.match(homeJs, /message\.length > MAX_MAILTO/);
+test('mailto link is built by one tested helper', () => {
+  assert.match(homeJs, /function buildMailto\(to, name, email, message, followup\)/);
 });
 
 test('footer bird stands on a shadow, can turn and peck, and stays decorative', () => {
@@ -396,15 +395,118 @@ test('footer wordmark spans the full width and fills on scroll, with fallbacks',
 
 test('privacy policy opens in a panel over the home page; the link still works without JS', () => {
   assert.match(index, /<dialog class="policy-dialog" id="policy-dialog" aria-labelledby="policy-dialog-title">/);
-  assert.match(index, /<a data-privacy-link href="privacy\.html"/);
+  assert.match(index, /<a href="privacy\.html">Privacy policy<\/a>/);
   assert.match(homeJs, /policyDlg\.showModal\(\)/);
   assert.match(homeJs, /window\.location\.href = 'privacy\.html'/, 'falls back to the page if loading fails');
   assert.match(read('assets/config.js'), /apply: apply/);
 });
 
 test('section headings have a scroll-linked entrance, off when motion is reduced or paused', () => {
-  assert.match(css, /\.section-title \{ animation: head-in linear both, head-out linear both; animation-timeline: view\(\), view\(\);/);
+  assert.match(css, /\.section-title \{ animation: head-in linear both, head-out linear forwards; animation-timeline: view\(\), view\(\);/);
   assert.match(css, /@keyframes head-in/);
   const block = css.slice(css.indexOf('Section headings: scroll-linked'));
   assert.match(block, /@supports \(animation-timeline: view\(\)\) \{\s*@media \(prefers-reduced-motion: no-preference\)/);
+});
+
+test('privacy link is always in the HTML and scripts never hide it (audit finding 8)', () => {
+  assert.doesNotMatch(index, /data-privacy-link|data-privacy-soon/);
+  assert.ok((index.match(/<a href="privacy\.html">/g) || []).length >= 3);
+  assert.doesNotMatch(read('assets/config.js'), /data-privacy-link/);
+});
+
+test('privacy panel strips scripts and event handlers before import (audit finding 6)', () => {
+  assert.match(homeJs, /function sanitizePolicy\(main, baseHref\)/);
+});
+
+test('only site files are published (audit finding 5)', () => {
+  const build = read('scripts/build.sh');
+  for (const f of ['index.html', 'privacy.html', '404.html', 'site-config.json', 'robots.txt', 'sitemap.xml', '_headers', 'assets']) assert.ok(build.includes(f), f);
+  for (const f of ['README', 'brief', 'tests', '.git']) assert.ok(!build.includes(f + '/') && !/cp[^\n]*\b(README|brief)\b/.test(build), f);
+  assert.match(read('.gitignore'), /^dist\/$/m);
+});
+
+test('live site sends every security header (set PROD_URL to run; audit finding 7)', { skip: !process.env.PROD_URL }, async () => {
+  const base = process.env.PROD_URL.replace(/\/$/, '');
+  for (const path of ['/', '/privacy']) {
+    const res = await fetch(base + path, { redirect: 'follow' });
+    assert.equal(res.status, 200, path);
+    const h = res.headers;
+    assert.match(h.get('strict-transport-security') || '', /max-age=\d+/, path + ' HSTS');
+    assert.match(h.get('content-security-policy') || '', /frame-ancestors 'none'/, path + ' CSP');
+    assert.equal(h.get('x-content-type-options'), 'nosniff', path);
+    assert.equal(h.get('x-frame-options'), 'DENY', path);
+    assert.ok(h.get('referrer-policy'), path + ' Referrer-Policy');
+    assert.ok(h.get('permissions-policy'), path + ' Permissions-Policy');
+  }
+  for (const leak of ['/README.md', '/brief.md', '/tests/site.test.mjs', '/.git/HEAD']) {
+    const res = await fetch(base + leak);
+    assert.ok(res.status === 404 || !(await res.text()).includes('Di-Khaka website'), leak + ' must not be published');
+  }
+});
+
+// Load a pure helper out of home.js (between /* pure:x */ and /* end:x */) and run it in node.
+const pure = (name) => {
+  const src = homeJs.slice(homeJs.indexOf('/* pure:' + name + ' */'), homeJs.indexOf('/* end:' + name + ' */'));
+  return new Function(src + '\nreturn ' + name + ';')();
+};
+
+test('mailto link stays short, never splits an emoji, and encodes everything', () => {
+  const build = pure('buildMailto');
+  const to = 'hello@dikhaka.co.za';
+  const short = build(to, 'Ann & Co?', 'a@b.co', 'Hi', false);
+  assert.match(short, /^mailto:hello@dikhaka\.co\.za\?subject=Enquiry%20from%20Ann%20%26%20Co%3F&body=/);
+  assert.ok(!short.includes('Shortened'));
+  const long = build(to, 'Ann', 'a@b.co', '\u00e9'.repeat(1800) + '\ud83d\ude00'.repeat(500), true);
+  assert.ok(long.length <= 1900, 'link length ' + long.length);
+  assert.ok(decodeURIComponent(long.split('&body=')[1]).includes('[Shortened'));
+  for (let i = 0; i < 40; i++) assert.doesNotThrow(() => build(to, 'A', 'a@b.co', 'x'.repeat(i) + '\ud83d\ude00'.repeat(800), false));
+  assert.equal(build('bad?cc=x@y.z', 'A', 'a@b.co', 'hi', false), '', 'recipient must be a plain address');
+});
+
+test('privacy sanitiser keeps text and safe links only', async () => {
+  const sanitize = pure('sanitizePolicy');
+  // tiny DOM stub: elements with tagName, attributes, remove()
+  const mk = (tag, attrs = {}) => {
+    const el = { tagName: tag, removed: false, attrs: { ...attrs }, remove() { this.removed = true; },
+      get attributes() { return Object.keys(this.attrs).map((name) => ({ name, value: this.attrs[name] })); },
+      removeAttribute(n) { delete this.attrs[n]; } };
+    return el;
+  };
+  const els = [mk('P', { class: 'x', onclick: 'evil()' }), mk('SCRIPT', { src: 'a.js' }), mk('A', { href: 'java\tscript:alert(1)' }),
+    mk('A', { href: 'https://inforegulator.org.za' }), mk('A', { href: 'mailto:hello@dikhaka.co.za' }), mk('IMG', { src: 'x', onerror: 'y' }),
+    mk('SPAN', { 'data-cfg': 'contact.email', style: 'color:red' }), mk('A', { href: 'privacy.html' })];
+  sanitize({ querySelectorAll: () => els }, 'https://dikhaka.co.za/');
+  assert.deepEqual(els[0].attrs, { class: 'x' });
+  assert.ok(els[1].removed && els[5].removed);
+  assert.equal(els[2].attrs.href, undefined, 'javascript: with a tab is dropped');
+  assert.equal(els[3].attrs.href, 'https://inforegulator.org.za');
+  assert.equal(els[4].attrs.href, 'mailto:hello@dikhaka.co.za');
+  assert.deepEqual(els[6].attrs, { 'data-cfg': 'contact.email' });
+  assert.equal(els[7].attrs.href, 'privacy.html');
+});
+
+test('without JavaScript the form is hidden and the email address is shown', () => {
+  assert.match(index, /<noscript><p class="lede">Email us at <a href="mailto:hello@dikhaka\.co\.za">/);
+  assert.match(css, /html:not\(\.js\) \.form-card \{ display: none; \}/);
+});
+
+test('a filled form endpoint must be allowed by connect-src everywhere', () => {
+  const ep = cfg.contact.formEndpoint;
+  if (/\[[^\]]+\]/.test(ep) || !ep) return;
+  const origin = new URL(ep).origin;
+  for (const src of [read('_headers'), index, privacy]) assert.ok(src.includes(origin), 'connect-src must include ' + origin);
+});
+
+test('Organization JSON-LD is valid JSON and matches the config', () => {
+  const m = index.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  assert.ok(m, 'JSON-LD present');
+  const ld = JSON.parse(m[1]);
+  assert.equal(ld.legalName, cfg.company.legalName);
+  assert.equal(ld.email, cfg.contact.email);
+  assert.equal(ld.url, 'https://dikhaka.co.za/');
+});
+
+test('section heading entrance is not cancelled by the exit animation', () => {
+  assert.match(css, /animation: head-in linear both, head-out linear forwards;/);
+  assert.match(css, /\.wordmark \{ animation: wm-rise/);
 });

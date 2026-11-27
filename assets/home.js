@@ -372,6 +372,26 @@
   }
 
   /* ---------- Privacy policy opens over the page (you stay on the home page) ---------- */
+  /* pure:sanitizePolicy */
+  // Allowlist: only plain text elements and harmless attributes from privacy.html reach the page.
+  function sanitizePolicy(main, baseHref) {
+    var TAGS = /^(P|H2|H3|STRONG|EM|B|I|CODE|A|SPAN|DIV|UL|OL|LI|BR)$/;
+    var ATTR = /^(class|hidden|href|data-cfg|data-cfg-[a-z-]+|data-privacy-draft)$/;
+    Array.prototype.slice.call(main.querySelectorAll('*')).reverse().forEach(function (n) {
+      if (!TAGS.test(n.tagName)) { n.remove(); return; }
+      Array.prototype.slice.call(n.attributes).forEach(function (at) {
+        var keep = ATTR.test(at.name);
+        if (keep && at.name === 'href') {
+          var u;
+          try { u = new URL(at.value, baseHref); } catch (e) { u = null; }
+          keep = !!u && (u.protocol === 'https:' || u.protocol === 'mailto:' || u.origin === new URL(baseHref).origin);
+        }
+        if (!keep) n.removeAttribute(at.name);
+      });
+    });
+    return main;
+  }
+  /* end:sanitizePolicy */
   var policyDlg = document.getElementById('policy-dialog');
   if (policyDlg && typeof policyDlg.showModal === 'function' && window.fetch && window.DOMParser) {
     var policyBody = policyDlg.querySelector('.policy-dialog-body');
@@ -382,34 +402,63 @@
           .then(function (html) {
             var main = new DOMParser().parseFromString(html, 'text/html').querySelector('main.policy');
             if (!main) throw new Error('no policy');
+            sanitizePolicy(main, location.href);
+            policyBody.textContent = '';
             Array.prototype.forEach.call(main.children, function (el) {
               if (el.tagName !== 'H1') policyBody.appendChild(document.importNode(el, true));
             });
-            return window.siteConfigReady;
+            return Promise.resolve(window.siteConfigReady);
           })
           .then(function (cfg) { if (cfg && window.siteConfigHelpers) window.siteConfigHelpers.apply(cfg); });
         policyLoaded.catch(function () { policyLoaded = null; });
       }
       return policyLoaded;
     };
-    var closePolicy = function () { policyDlg.close(); };
+    var closePolicy = function () { if (policyDlg.open) policyDlg.close(); };
     policyDlg.addEventListener('close', function () { root.classList.remove('dialog-open'); });
     policyDlg.querySelector('.policy-close').addEventListener('click', closePolicy);
-    // a click on the dimmed backdrop (outside the panel) closes it
-    policyDlg.addEventListener('click', function (e) { if (e.target === policyDlg) closePolicy(); });
+    // Close on a click on the dimmed backdrop, but not when a text selection is dragged out of the panel.
+    var downOnBackdrop = false;
+    policyDlg.addEventListener('pointerdown', function (e) { downOnBackdrop = e.target === policyDlg; });
+    policyDlg.addEventListener('click', function (e) { if (e.target === policyDlg && downOnBackdrop) closePolicy(); downOnBackdrop = false; });
     document.addEventListener('click', function (e) {
       var a = e.target.closest && e.target.closest('a[href="privacy.html"]');
       if (!a || policyDlg.contains(a) || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
       e.preventDefault();
       loadPolicy().then(function () {
-        root.classList.add('dialog-open');
-        policyDlg.showModal();
+        if (!policyDlg.open) {
+          policyDlg.showModal();
+          root.classList.add('dialog-open');
+        }
         policyBody.scrollTop = 0;
       }, function () { window.location.href = 'privacy.html'; });
     });
   }
 
   /* ---------- Contact form ---------- */
+  /* pure:buildMailto */
+  // Builds the mailto link. Keeps the encoded link short enough for Outlook and Windows (about 2,000
+  // characters), never cuts an emoji in half, and returns '' if the recipient is not a plain address.
+  function buildMailto(to, name, email, message, followup) {
+    if (!/^[^@\s?&#%]+@[^@\s?&#%]+\.[^@\s?&#%]+$/.test(to)) return '';
+    var head = 'Name: ' + name + '\nEmail: ' + email + '\n\n';
+    var tail = '\n\nConsent to reply: yes\nFollow-up about services: ' + (followup ? 'yes' : 'no');
+    var note = '\n\n[Shortened: please paste the rest of your message here.]';
+    var subject = encodeURIComponent('Enquiry from ' + name);
+    var safe = function (s) { return s.replace(/[\uD800-\uDBFF]$/, ''); };
+    var make = function (msg, cut) {
+      return 'mailto:' + to + '?subject=' + subject + '&body=' + encodeURIComponent(head + safe(msg) + (cut ? note : '') + tail);
+    };
+    var LIMIT = 1900;
+    var link = make(message, false);
+    var n = message.length;
+    while (link.length > LIMIT && n > 0) {
+      n = Math.floor(n * 0.85);
+      link = make(message.slice(0, n), true);
+    }
+    return link;
+  }
+  /* end:buildMailto */
   var form = document.getElementById('contact-form');
   if (form) {
     var status = document.getElementById('form-status');
@@ -452,7 +501,8 @@
         say('Please remove special characters from your details and try again.', true);
         return;
       }
-      window.siteConfigReady.then(function (cfg) {
+      Promise.resolve(window.siteConfigReady).then(function (cfg) {
+        if (!window.siteConfigHelpers) throw new Error('config.js missing');
         var filled = window.siteConfigHelpers.filled;
         var contact = (cfg && cfg.contact) || {};
         var to = contact.email, endpoint = contact.formEndpoint;
@@ -477,16 +527,12 @@
           say('The contact form is not switched on yet. Please check back soon.', true);
           return;
         }
-        // Some mail apps cut off very long mailto links, so keep the body short.
-        var MAX_MAILTO = 1800;
-        var mailMessage = message.length > MAX_MAILTO
-          ? message.slice(0, MAX_MAILTO) + '\n\n[Shortened: please paste the rest of your message here.]'
-          : message;
-        var body = 'Name: ' + name + '\nEmail: ' + email + '\n\n' + mailMessage +
-          '\n\nConsent to reply: yes\nFollow-up about services: ' + (d.get('followup') ? 'yes' : 'no');
-        window.location.href = 'mailto:' + to + '?subject=' + encodeURIComponent('Enquiry from ' + name) +
-          '&body=' + encodeURIComponent(body);
+        var link = buildMailto(to, name, email, message, !!d.get('followup'));
+        if (!link) { say('Sorry, your email app could not be opened. Please email ' + to + ' directly.', true); return; }
+        window.location.href = link;
         say('Your email app should open with your message ready. Nothing is sent until you press send there.');
+      }).catch(function () {
+        say('Sorry, something went wrong. Please email us directly.', true);
       });
     });
   }

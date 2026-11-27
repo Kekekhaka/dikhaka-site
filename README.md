@@ -31,7 +31,7 @@ Quotes inside a value must be written as `\"` in JSON.
 ## How the placeholders behave
 
 - Footer lines with a value still in square brackets are hidden.
-- The footer privacy link shows "coming soon" until **every** privacy-related value above is filled (plus legal name, registration number, address and email). Then it becomes a link to `privacy.html`.
+- The privacy policy links are always shown in the HTML (the policy has been approved). If a privacy value is ever unfilled, the policy page shows its draft note and the browser console prints a warning listing the missing values.
 - `privacy.html` can still be opened directly while in draft; unfilled values are highlighted and a draft note is shown.
 - A "Contact details coming soon" card replaces the form until `contact.email` or `contact.formEndpoint` is filled.
 
@@ -50,14 +50,28 @@ The form checks name (2+ characters), email and message (10+ characters, not jus
 The page reads `site-config.json` with `fetch`, so open it through a web server, not by double-clicking:
 
 ```
-python -m http.server 8000
+python -m http.server 8000 --bind 127.0.0.1
 ```
 
-then visit http://localhost:8000.
+then visit http://localhost:8000. `--bind 127.0.0.1` keeps it on your own computer: without it, anyone on the same Wi-Fi could browse the folder, including `.git`. This local server ignores `_headers`, so check the security headers on a Cloudflare Pages preview, not here.
+
+To preview exactly what will be published:
+
+```
+sh scripts/build.sh
+python -m http.server 8000 --bind 127.0.0.1 --directory dist
+```
 
 ## Deploy
 
-Upload the whole folder to any static host (for example Azure Static Web Apps, Netlify, GitHub Pages or a normal web host). Make sure the site is served over HTTPS, as the privacy policy says. Keep `site-config.json` next to `index.html`.
+Publish only the site files, never the whole repository (it holds `README.md`, `brief.md`, `tests/` and git history). `scripts/build.sh` copies the public files into `dist/`:
+
+- **Cloudflare Pages:** build command `sh scripts/build.sh`, build output directory `dist`.
+- **Other hosts:** run `sh scripts/build.sh` and upload the contents of `dist/`.
+
+Serve the site over HTTPS, as the privacy policy says. After every deploy, check the headers: `PROD_URL=https://dikhaka.co.za node --test tests/` runs an extra test that fetches the live site and fails if any security header is missing.
+
+The hidden `dk_trap` field in the contact form is only a light spam deterrent, not a security control.
 
 ## 404 page
 
@@ -137,4 +151,4 @@ Known differences: the page reads `site-config.json` at load time (as the brief 
 
 ## Updating CSS or JavaScript
 
-Browsers keep `assets/` files for a day (see `_headers`). The pages load them with a version tag, for example `assets/styles.css?v=20261127f`. The bird image `fowl-sprite.webp` carries the same tag, because the walking distances in `home.js` only fit that exact image. After changing any CSS, JS or the bird image, change the tag everywhere in `index.html`, `privacy.html` and `404.html` so visitors get the new files straight away. The home page itself (`/`) and other pages are cached for only 60 seconds.
+Browsers keep `assets/` files for a day (see `_headers`). The pages load them with a version tag, for example `assets/styles.css?v=20261127i`. The bird image `fowl-sprite.webp` carries the same tag, because the walking distances in `home.js` only fit that exact image. After changing any CSS, JS or the bird image, change the tag everywhere in `index.html`, `privacy.html` and `404.html` so visitors get the new files straight away. The home page itself (`/`) and other pages are cached for only 60 seconds.

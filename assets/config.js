@@ -2,7 +2,7 @@
 (function () {
   var PLACEHOLDER = /\[[^\]]+\]/;
 
-  // The privacy link only goes live when every one of these is filled in.
+  // Privacy values the policy needs. Missing ones show the draft note and a console warning.
   var PRIVACY_REQUIRED = [
     'company.legalName', 'company.registrationNumber', 'company.address',
     'contact.email', 'privacy.informationOfficer', 'privacy.serviceProvider',
@@ -41,13 +41,11 @@
     var soon = document.getElementById('contact-soon');
     if (form && soon) { form.hidden = !emailOk; soon.hidden = emailOk; }
 
-    var ready = PRIVACY_REQUIRED.every(function (k) { return filled(get(cfg, k)); });
-    document.querySelectorAll('[data-privacy-link]').forEach(function (el) { el.hidden = !ready; });
-    document.querySelectorAll('[data-privacy-soon]').forEach(function (el) { el.hidden = ready; });
-    document.querySelectorAll('[data-privacy-draft]').forEach(function (el) {
-      var anyOpen = PRIVACY_REQUIRED.some(function (k) { return !filled(get(cfg, k)); });
-      el.hidden = !anyOpen;
-    });
+    // The privacy link is always in the HTML; scripts never hide it. Missing values only show
+    // the draft note on the policy page and a console warning for the owner.
+    var missing = PRIVACY_REQUIRED.filter(function (k) { return !filled(get(cfg, k)); });
+    if (missing.length) console.warn('site-config.json: privacy values still to fill in: ' + missing.join(', '));
+    document.querySelectorAll('[data-privacy-draft]').forEach(function (el) { el.hidden = !missing.length; });
   }
 
   window.siteConfigReady = fetch('site-config.json', { cache: 'no-cache' })
