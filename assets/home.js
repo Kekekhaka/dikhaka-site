@@ -505,25 +505,20 @@
       var f = document.getElementById(id);
       if (f) f.addEventListener(f.type === 'checkbox' ? 'change' : 'input', function () { if (f.hasAttribute('aria-invalid')) showError(f); });
     });
-    // Spam check (Cloudflare Turnstile). Loaded only when the visitor starts using the form, so the rest of
-    // the page makes no request to another site.
-    var tsWidget = null, tsLoading = null;
-    var loadTurnstile = function (siteKey) {
+    // Spam check (Cloudflare Turnstile). The script loads when the form comes into view; the check itself
+    // only appears once "What do you need help with?" has text, starts fresh each time it appears, and is
+    // removed again if the message is emptied. Send stays locked until the check shows Success.
+    var tsWidget = null, tsLoading = null, tsSiteKey = '', apiOn = false;
+    var tsBox = document.getElementById('ts-box');
+    var tsHint = document.getElementById('ts-hint');
+    var setSendLock = function (locked) {
+      button.disabled = locked;
+      if (tsHint) tsHint.hidden = !locked;
+    };
+    var loadTurnstile = function () {
       if (tsLoading) return tsLoading;
       tsLoading = new Promise(function (resolve, reject) {
-        window.dkTurnstileLoaded = function () {
-          try {
-            tsWidget = window.turnstile.render('#ts-box', {
-              sitekey: siteKey, action: 'contact', theme: 'dark', size: 'flexible', appearance: 'always',
-              // Send works only once the check shows Success; it locks again if the check expires or fails.
-              callback: function () { setSendLock(false); },
-              'expired-callback': function () { setSendLock(true); },
-              'timeout-callback': function () { setSendLock(true); },
-              'error-callback': function () { setSendLock(true); }
-            });
-            resolve();
-          } catch (e) { reject(e); }
-        };
+        window.dkTurnstileLoaded = function () { resolve(); };
         var s = document.createElement('script');
         s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=dkTurnstileLoaded';
         s.async = true;
@@ -532,27 +527,50 @@
       });
       return tsLoading;
     };
-    var tsHint = document.getElementById('ts-hint');
-    var setSendLock = function (locked) {
-      button.disabled = locked;
-      if (tsHint) tsHint.hidden = !locked;
+    var removeCheck = function () {
+      if (window.turnstile && tsWidget !== null) { try { window.turnstile.remove(tsWidget); } catch (e) { /* already gone */ } }
+      tsWidget = null;
+      if (tsBox) { tsBox.textContent = ''; tsBox.hidden = true; }
+    };
+    var showCheck = function () {
+      loadTurnstile().then(function () {
+        if (tsWidget !== null || messageField.value.trim() === '') return;
+        tsBox.hidden = false;
+        tsWidget = window.turnstile.render(tsBox, {
+          sitekey: tsSiteKey, action: 'contact', theme: 'dark', size: 'flexible', appearance: 'always',
+          callback: function () { setSendLock(false); },
+          'expired-callback': function () { setSendLock(true); },
+          'timeout-callback': function () { setSendLock(true); },
+          'error-callback': function () { setSendLock(true); }
+        });
+      }).catch(function () {
+        setSendLock(false); // check unavailable: let the visitor try; the server still refuses without a valid check
+      });
+    };
+    // Show the check while the message has text; remove it (and lock Send) when the message is empty.
+    var syncCheck = function () {
+      if (!apiOn) return;
+      if (messageField.value.trim() === '') { removeCheck(); setSendLock(true); }
+      else if (tsWidget === null) { setSendLock(true); showCheck(); }
     };
     var apiReady = function (cfg) {
       var filled = window.siteConfigHelpers && window.siteConfigHelpers.filled;
       var contact = (cfg && cfg.contact) || {};
       return !!(filled && filled(contact.formEndpoint) && filled(contact.turnstileSiteKey)) && contact;
     };
-    // Load the check when the form scrolls into view (or is used), and keep Send locked until it passes.
     var startCheck = function () {
       Promise.resolve(window.siteConfigReady).then(function (cfg) {
         var contact = apiReady(cfg);
-        if (!contact) return;
-        if (!tsLoading) setSendLock(true);
-        loadTurnstile(contact.turnstileSiteKey).catch(function () {
-          setSendLock(false); // check unavailable: let the visitor try; the server still refuses without a valid check
-        });
+        if (!contact || apiOn) return;
+        apiOn = true;
+        tsSiteKey = contact.turnstileSiteKey;
+        if (tsBox) tsBox.hidden = true;
+        setSendLock(true);
+        loadTurnstile().catch(function () {});
+        syncCheck();
       });
     };
+    messageField.addEventListener('input', syncCheck);
     form.addEventListener('focusin', startCheck, { once: true });
     if ('IntersectionObserver' in window) {
       var formWatch = new IntersectionObserver(function (entries) {
@@ -603,14 +621,15 @@
         if (apiReady(cfg)) {
           if (!d.get('cf-turnstile-response')) {
             say('One moment: the spam check is still running. Press Send again when it shows a tick.', true);
-            loadTurnstile(contact.turnstileSiteKey).catch(function () {
+            loadTurnstile().catch(function () {
               say('The spam check could not load. Please email ' + to + ' directly.', true);
             });
             return;
           }
           button.disabled = true;
           say('Sending...');
-          var resetCheck = function () { if (window.turnstile && tsWidget !== null) window.turnstile.reset(tsWidget); };
+          // After any attempt the check starts again from the beginning (or disappears if the form was cleared).
+          var resetCheck = function () { removeCheck(); syncCheck(); };
           fetch(endpoint, { method: 'POST', body: d, headers: { Accept: 'application/json' } })
             .then(function (res) {
               return res.json().catch(function () { return {}; }).then(function (out) {

@@ -557,3 +557,10 @@ test('Send stays locked until the Cloudflare check passes', () => {
   assert.match(homeJs, /'expired-callback': function \(\) \{ setSendLock\(true\); \}/);
   assert.match(index, /<p class="hint ts-hint" id="ts-hint" hidden>/);
 });
+
+test('Cloudflare check appears only when the message has text, and starts fresh each time', () => {
+  assert.match(homeJs, /messageField\.addEventListener\('input', syncCheck\)/);
+  assert.match(homeJs, /if \(messageField\.value\.trim\(\) === ''\) \{ removeCheck\(\); setSendLock\(true\); \}/);
+  assert.match(homeJs, /window\.turnstile\.remove\(tsWidget\)/);
+  assert.match(homeJs, /var resetCheck = function \(\) \{ removeCheck\(\); syncCheck\(\); \}/);
+});

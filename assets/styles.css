@@ -547,5 +547,5 @@ html:not(.js) .form-card { display: none; }
 .motion-paused .wm-fill { clip-path: none !important; }
 
 /* Turnstile spam check in the contact form */
-.ts-box:empty { display: none; }
+.ts-box:empty, .ts-box[hidden] { display: none; }
 .ts-box { min-height: 65px; }
