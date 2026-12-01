@@ -84,7 +84,9 @@ Publish only the site files, never the whole repository (it holds `README.md`, `
   PROD_URL=https://dikhaka.co.za node --test tests/
   ```
 
-  The first time, `npx wrangler login` opens the browser to sign in to Cloudflare. On this laptop the installed npm is broken, so use the portable Node in `C:/Users/keke.khaka/tools/node-v26.13.1-win-x64` (put it first on PATH).
+  **Automatic deploys:** the Worker is connected to the private GitHub repository `Kekekhaka/dikhaka-site` (Cloudflare Workers Builds). Every push to `main` runs the build command `sh scripts/build.sh` and the deploy command `npx wrangler deploy`. So only push to `main` what is ready to go live, and run `node --test tests/` first. Manual deploys below still work.
+
+  The first time you deploy by hand, `npx wrangler login` opens the browser to sign in to Cloudflare. On this laptop the installed npm is broken, so use the portable Node in `C:/Users/keke.khaka/tools/node-v26.13.1-win-x64` (put it first on PATH).
 - **Cloudflare Pages (alternative, or once the code is on GitHub):** build command `sh scripts/build.sh`, build output directory `dist`.
 - **Other hosts:** run `sh scripts/build.sh` and upload the contents of `dist/`.
 
