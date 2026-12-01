@@ -9,7 +9,7 @@
  *   TURNSTILE_SECRET  the Turnstile widget secret key
  * Plain variables (wrangler.jsonc): MAIL_TO, MAIL_FROM, ALLOWED_ORIGINS, TURNSTILE_HOSTNAMES
  *
- * Nothing about the visitor is stored or logged here. Logs contain error codes only.
+ * Nothing about the visitor is stored or logged here. Logs (Cloudflare Workers Logs) contain error codes only.
  */
 
 const LIMITS = { name: 100, email: 254, message: 5000 };
@@ -50,10 +50,13 @@ export async function verifyTurnstile(token, ip, env, fetchImpl = fetch) {
   body.append('response', token);
   if (ip) body.append('remoteip', ip);
   const res = await fetchImpl('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body });
-  if (!res.ok) return false;
+  if (!res.ok) { console.error('contact: turnstile http ' + res.status); return false; }
   const out = await res.json();
   const hosts = list(env.TURNSTILE_HOSTNAMES);
-  return out.success === true && (!hosts.length || hosts.includes(out.hostname));
+  const ok = out.success === true && (!hosts.length || hosts.includes(out.hostname));
+  // Error codes only (for example invalid-input-secret, timeout-or-duplicate); never the token or visitor data.
+  if (!ok) console.error('contact: turnstile failed ' + JSON.stringify({ codes: out['error-codes'] || [], hostname: out.hostname || '' }));
+  return ok;
 }
 
 const b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
@@ -98,7 +101,12 @@ export async function sendEmail(fields, env, fetchImpl = fetch) {
   });
   const req = await signAcsRequest(env.ACS_ENDPOINT, env.ACS_ACCESS_KEY, body);
   const res = await fetchImpl(req.url, { method: 'POST', headers: req.headers, body });
-  return res.status === 202 || res.ok;
+  if (res.status === 202 || res.ok) return true;
+  // Azure's status and error code only (for example 401 Denied, 404 DomainNotLinked); no message content.
+  let code = '';
+  try { const e = await res.json(); code = (e.error && e.error.code) || ''; } catch { /* no JSON body */ }
+  console.error('contact: azure send failed ' + JSON.stringify({ status: res.status, code }));
+  return false;
 }
 
 export async function handleContact(request, env, fetchImpl = fetch) {
@@ -125,7 +133,7 @@ export async function handleContact(request, env, fetchImpl = fetch) {
     console.error('contact: email not configured');
     return json(503, { ok: false, error: 'unavailable' });
   }
-  const sent = await sendEmail(v.fields, env, fetchImpl).catch(() => false);
+  const sent = await sendEmail(v.fields, env, fetchImpl).catch((e) => { console.error('contact: azure request error ' + (e && e.name)); return false; });
   if (!sent) { console.error('contact: send failed'); return json(502, { ok: false, error: 'send' }); }
   return json(200, { ok: true });
 }

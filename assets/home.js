@@ -513,7 +513,7 @@
       tsLoading = new Promise(function (resolve, reject) {
         window.dkTurnstileLoaded = function () {
           try {
-            tsWidget = window.turnstile.render('#ts-box', { sitekey: siteKey, action: 'contact', theme: 'dark', size: 'flexible' });
+            tsWidget = window.turnstile.render('#ts-box', { sitekey: siteKey, action: 'contact', theme: 'dark', size: 'flexible', appearance: 'interaction-only' });
             resolve();
           } catch (e) { reject(e); }
         };

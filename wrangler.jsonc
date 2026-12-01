@@ -28,5 +28,5 @@
   "ratelimits": [
     { "name": "CONTACT_LIMIT", "namespace_id": "4101", "simple": { "limit": 5, "period": 60 } }
   ],
-  "observability": { "enabled": false }
+  "observability": { "enabled": true, "head_sampling_rate": 1 }
 }
