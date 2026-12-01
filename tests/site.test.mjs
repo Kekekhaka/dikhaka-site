@@ -428,9 +428,6 @@ test('only site files are published (audit finding 5)', () => {
 
 test('live site sends every security header (set PROD_URL to run; audit finding 7)', { skip: !process.env.PROD_URL }, async () => {
   const base = process.env.PROD_URL.replace(/\/$/, '');
-  // Cloudflare bot protection blocks the default Node user agent; identify like a normal browser.
-  const UA = { 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36 dikhaka-site-check' };
-  const fetch = (url, init = {}) => globalThis.fetch(url, { ...init, headers: { ...UA, ...(init.headers || {}) } });
   for (const path of ['/', '/privacy']) {
     const res = await fetch(base + path, { redirect: 'follow' });
     assert.equal(res.status, 200, path);
