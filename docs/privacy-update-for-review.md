@@ -1,7 +1,7 @@
 # Privacy policy update for review: contact form via Cloudflare and Azure
 
-Status: **awaiting review** (reviewer: the person who approved the policy on 27 November 2026).
-Not live: the website still uses the approved values below. This file is not published (`scripts/build.sh` copies only site files).
+Status: **approved on 1 December 2026** by the reviewer who approved the 27 November 2026 policy. Applied to `site-config.json`.
+Live from the deploy that also switches on the Turnstile site key. This file is not published (`scripts/build.sh` copies only site files).
 
 ## Why
 The contact form will send messages from the page instead of opening the visitor's email app. On the way, a message passes through
