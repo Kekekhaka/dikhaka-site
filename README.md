@@ -47,7 +47,7 @@ If `contact.email` is also empty, a "Contact details coming soon" card replaces 
 ### Setting up the contact API (once)
 
 1. **Azure Communication Services (email):** in the Azure portal create a *Communication Services* resource and an *Email Communication Services* resource (pick the data location closest to South Africa that is offered). In the email resource add an **Azure managed domain** (sender `DoNotReply@<random>.azurecomm.net`) and connect it to the Communication Services resource. In the Communication Services resource open **Keys** and note the **Endpoint** and **Primary key**.
-2. **Cloudflare Turnstile:** Cloudflare dashboard → Turnstile → Add widget; hostnames `dikhaka.co.za`, `www.dikhaka.co.za`, `dikhaka.220404773.workers.dev`; mode *Managed*. Put the **site key** (public) in `site-config.json` → `contact.turnstileSiteKey`; keep the **secret key** for step 3.
+2. **Cloudflare Turnstile:** Cloudflare dashboard → Turnstile → Add widget; hostnames `dikhaka.co.za` and `www.dikhaka.co.za`; mode *Managed*. Put the **site key** (public) in `site-config.json` → `contact.turnstileSiteKey`; keep the **secret key** for step 3.
 3. **Secrets on the Worker** (Cloudflare → Workers & Pages → dikhaka → Settings → Variables and Secrets → Add, type *Secret*): `ACS_ENDPOINT`, `ACS_ACCESS_KEY`, `TURNSTILE_SECRET`. Never put these in the repository.
 4. **Sender:** set `MAIL_FROM` in `wrangler.jsonc` to the `DoNotReply@…azurecomm.net` address from step 1.
 5. Deploy (below), then send a test message from the live site.
@@ -75,7 +75,7 @@ python -m http.server 8000 --bind 127.0.0.1 --directory dist
 
 Publish only the site files, never the whole repository (it holds `README.md`, `brief.md`, `tests/` and git history). `scripts/build.sh` copies the public files into `dist/`:
 
-- **Live now: https://dikhaka.co.za** (and www), served by the Cloudflare Worker `dikhaka` (also at https://dikhaka.220404773.workers.dev). `wrangler.jsonc` serves the static files from `dist/` and runs `worker/index.js` only for `/api/contact`. DNS is on Cloudflare; email stays at Absolute Hosting (MX, SPF, DKIM, DMARC and the mail CNAMEs are DNS only, grey cloud). To update:
+- **Live now: https://dikhaka.co.za** (and www), served by the Cloudflare Worker `dikhaka` (only on dikhaka.co.za and www). `wrangler.jsonc` serves the static files from `dist/` and runs `worker/index.js` only for `/api/contact`. DNS is on Cloudflare; email stays at Absolute Hosting (MX, SPF, DKIM, DMARC and the mail CNAMEs are DNS only, grey cloud). To update:
 
   ```
   node --test tests/
