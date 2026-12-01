@@ -49,8 +49,10 @@ If `contact.email` is also empty, a "Contact details coming soon" card replaces 
 1. **Azure Communication Services (email):** in the Azure portal create a *Communication Services* resource and an *Email Communication Services* resource (pick the data location closest to South Africa that is offered). In the email resource add an **Azure managed domain** (sender `DoNotReply@<random>.azurecomm.net`) and connect it to the Communication Services resource. In the Communication Services resource open **Keys** and note the **Endpoint** and **Primary key**.
 2. **Cloudflare Turnstile:** Cloudflare dashboard → Turnstile → Add widget; hostnames `dikhaka.co.za` and `www.dikhaka.co.za`; mode *Managed*. Put the **site key** (public) in `site-config.json` → `contact.turnstileSiteKey`; keep the **secret key** for step 3.
 3. **Secrets on the Worker** (Cloudflare → Workers & Pages → dikhaka → Settings → Variables and Secrets → Add, type *Secret*): `ACS_ENDPOINT`, `ACS_ACCESS_KEY`, `TURNSTILE_SECRET`. Never put these in the repository.
-4. **Sender:** set `MAIL_FROM` in `wrangler.jsonc` to the `DoNotReply@…azurecomm.net` address from step 1.
+4. **Sender:** `MAIL_FROM` in `wrangler.jsonc` is `DoNotReply@dikhaka.co.za` (custom domain `dikhaka.co.za` verified and connected in Azure; SPF includes `spf.protection.outlook.com`; DKIM via the two `selector1/2-azurecomm-prod-net._domainkey` CNAMEs).
 5. Deploy (below), then send a test message from the live site.
+
+**Azure Communication Services Email is being retired.** Microsoft announced on 23 September 2026 that ACS (including ACS Email) retires on **30 September 2028**; until then it is in maintenance mode, verified domains keep working, and Microsoft recommends migrating within the two years (alternatives named: Microsoft 365 High Volume Email or Exchange Online). Only `sendEmail()` in `worker/index.js` talks to Azure, so a later switch changes that one function and the secrets. Plan the move before mid-2028. Source: https://aka.ms/acs-retirement
 
 The API changes who handles visitors' messages, so `site-config.json` names Cloudflare and Microsoft Azure as service providers. **Have the privacy policy re-checked** before turning the site key on, then update `privacy.lastUpdated`.
 

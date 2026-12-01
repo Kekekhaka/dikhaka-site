@@ -20,7 +20,7 @@
   ],
   "vars": {
     "MAIL_TO": "hello@dikhaka.co.za",
-    "MAIL_FROM": "SET_ME_DoNotReply@your-azure-managed-domain.azurecomm.net",
+    "MAIL_FROM": "DoNotReply@dikhaka.co.za",
     "ALLOWED_ORIGINS": "https://dikhaka.co.za,https://www.dikhaka.co.za",
     "TURNSTILE_HOSTNAMES": "dikhaka.co.za,www.dikhaka.co.za"
   },
