@@ -34,7 +34,8 @@ test('every placeholder in the briefs is in site-config.json exactly as written'
     "[HOSTING LOCATION]",
     "[RETENTION PERIOD, e.g. 12 months]",
     "[INFORMATION REGULATOR CONTACT DETAILS, check current details on the regulator's website]",
-    "[DATE]"
+    "[DATE]",
+    "[TURNSTILE SITE KEY]"
   ]);
   for (const v of wanted) assert.ok(have.has(v) || filled.has(v), 'missing placeholder: ' + v);
   assert.equal(cfg.contact.email, 'hello@dikhaka.co.za');

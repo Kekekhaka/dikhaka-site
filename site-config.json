@@ -13,7 +13,7 @@
     "email": "hello@dikhaka.co.za",
     "formEndpoint": "/api/contact",
     "replyTime": "[1-2 business days]",
-    "turnstileSiteKey": "[TURNSTILE SITE KEY]"
+    "turnstileSiteKey": "0x4AAAAAAGbONGwaURax9KiL"
   },
   "privacy": {
     "informationOfficer": "Kekeletso Khaka",
