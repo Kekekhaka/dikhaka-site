@@ -550,3 +550,10 @@ test('Turnstile is the only other site allowed, and only for scripts and its fra
   assert.match(homeJs, /form\.addEventListener\('focusin'/, 'Turnstile loads only when the form is used');
   assert.doesNotMatch(index, /challenges\.cloudflare\.com\/turnstile/, 'no Turnstile script tag in the page itself');
 });
+
+test('Send stays locked until the Cloudflare check passes', () => {
+  assert.match(homeJs, /appearance: 'always'/);
+  assert.match(homeJs, /callback: function \(\) \{ setSendLock\(false\); \}/);
+  assert.match(homeJs, /'expired-callback': function \(\) \{ setSendLock\(true\); \}/);
+  assert.match(index, /<p class="hint ts-hint" id="ts-hint" hidden>/);
+});

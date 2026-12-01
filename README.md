@@ -202,4 +202,4 @@ Known differences: the page reads `site-config.json` at load time (as the brief 
 
 ## Updating CSS or JavaScript
 
-Browsers keep `assets/` files for a day (see `_headers`). The pages load them with a version tag, for example `assets/styles.css?v=20261201a`. The bird image `fowl-sprite.webp` carries the same tag, because the walking distances in `home.js` only fit that exact image. After changing any CSS, JS or the bird image, change the tag everywhere in `index.html`, `privacy.html` and `404.html` so visitors get the new files straight away. The home page itself (`/`) and other pages are cached for only 60 seconds.
+Browsers keep `assets/` files for a day (see `_headers`). The pages load them with a version tag, for example `assets/styles.css?v=20261201b`. The bird image `fowl-sprite.webp` carries the same tag, because the walking distances in `home.js` only fit that exact image. After changing any CSS, JS or the bird image, change the tag everywhere in `index.html`, `privacy.html` and `404.html` so visitors get the new files straight away. The home page itself (`/`) and other pages are cached for only 60 seconds.

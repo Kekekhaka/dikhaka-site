@@ -513,7 +513,14 @@
       tsLoading = new Promise(function (resolve, reject) {
         window.dkTurnstileLoaded = function () {
           try {
-            tsWidget = window.turnstile.render('#ts-box', { sitekey: siteKey, action: 'contact', theme: 'dark', size: 'flexible', appearance: 'interaction-only' });
+            tsWidget = window.turnstile.render('#ts-box', {
+              sitekey: siteKey, action: 'contact', theme: 'dark', size: 'flexible', appearance: 'always',
+              // Send works only once the check shows Success; it locks again if the check expires or fails.
+              callback: function () { setSendLock(false); },
+              'expired-callback': function () { setSendLock(true); },
+              'timeout-callback': function () { setSendLock(true); },
+              'error-callback': function () { setSendLock(true); }
+            });
             resolve();
           } catch (e) { reject(e); }
         };
@@ -525,17 +532,34 @@
       });
       return tsLoading;
     };
+    var tsHint = document.getElementById('ts-hint');
+    var setSendLock = function (locked) {
+      button.disabled = locked;
+      if (tsHint) tsHint.hidden = !locked;
+    };
     var apiReady = function (cfg) {
       var filled = window.siteConfigHelpers && window.siteConfigHelpers.filled;
       var contact = (cfg && cfg.contact) || {};
       return !!(filled && filled(contact.formEndpoint) && filled(contact.turnstileSiteKey)) && contact;
     };
-    form.addEventListener('focusin', function () {
+    // Load the check when the form scrolls into view (or is used), and keep Send locked until it passes.
+    var startCheck = function () {
       Promise.resolve(window.siteConfigReady).then(function (cfg) {
         var contact = apiReady(cfg);
-        if (contact) loadTurnstile(contact.turnstileSiteKey).catch(function () {});
+        if (!contact) return;
+        if (!tsLoading) setSendLock(true);
+        loadTurnstile(contact.turnstileSiteKey).catch(function () {
+          setSendLock(false); // check unavailable: let the visitor try; the server still refuses without a valid check
+        });
       });
-    }, { once: true });
+    };
+    form.addEventListener('focusin', startCheck, { once: true });
+    if ('IntersectionObserver' in window) {
+      var formWatch = new IntersectionObserver(function (entries) {
+        if (entries.some(function (e) { return e.isIntersecting; })) { formWatch.disconnect(); startCheck(); }
+      }, { rootMargin: '200px' });
+      formWatch.observe(form);
+    }
 
     form.addEventListener('submit', function (ev) {
       ev.preventDefault();
@@ -604,7 +628,7 @@
             .catch(function () {
               say('Sorry, that did not send. Please try again' + (filled(to) ? ' or email ' + to : '') + '.', true);
             })
-            .then(function () { button.disabled = false; resetCheck(); });
+            .then(function () { setSendLock(true); resetCheck(); });
           return;
         }
         if (!filled(to)) {
